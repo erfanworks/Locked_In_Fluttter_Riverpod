@@ -27,11 +27,13 @@ private let activityName = DeviceActivityName("com.lockedinlimited.locked_in.loc
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
 
-    let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "ShieldChannel")
-    let channel = FlutterMethodChannel(
-      name: shieldChannelName,
-      binaryMessenger: registrar.messenger()
-    )
+   guard let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "ShieldChannel") else {
+     return
+   }
+   let channel = FlutterMethodChannel(
+     name: shieldChannelName,
+     binaryMessenger: registrar.messenger()
+   )
     channel.setMethodCallHandler { [weak self] call, result in
       self?.handle(call, result: result)
     }
