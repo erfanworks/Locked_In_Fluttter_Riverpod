@@ -43,7 +43,7 @@ class CreateLockRepositoryImpl implements CreateLockRepository {
   }
 
   @override
-  Future<Either<Failure, int>> pickIosApps() async {
+  Future<Either<Failure, ({int apps, int categories})>> pickIosApps() async {
     try {
       final result = await _localDataSource.pickIosApps();
       return right(result);
