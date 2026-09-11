@@ -1,3 +1,4 @@
+import 'dart:io' show Platform;
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,7 +16,7 @@ class LockDurationScreen extends ConsumerWidget {
   const LockDurationScreen({super.key, required this.selectedApps});
 
   String _formatDurationValue(int minutes) {
-    if (minutes == 0) return '30 min'; // default minimum fallback
+    if (minutes == 0) return '30 min';
     final hours = minutes ~/ 60;
     final remainingMinutes = minutes % 60;
 
@@ -24,19 +25,27 @@ class LockDurationScreen extends ConsumerWidget {
     return '$hours h $remainingMinutes min';
   }
 
+
+  String _iosSelectionLabel(int apps, int categories) {
+    final parts = <String>[];
+    if (apps > 0) parts.add('$apps app${apps > 1 ? 's' : ''}');
+    if (categories > 0) parts.add('$categories categor${categories > 1 ? 'ies' : 'y'}');
+    return '${parts.join(', ')} selected';
+  }
+
   void _showDurationPicker(
-    BuildContext context,
-    WidgetRef ref,
-    String appId,
-    int currentDurationMinutes,
-  ) {
+      BuildContext context,
+      WidgetRef ref,
+      String appId,
+      int currentDurationMinutes,
+      ) {
     int tempDuration = currentDurationMinutes == 0
         ? 30
         : currentDurationMinutes;
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF111111), // Deep premium dark background
+      backgroundColor: const Color(0xFF111111),
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
@@ -47,7 +56,6 @@ class LockDurationScreen extends ConsumerWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // Premium Drag Handle
               Container(
                 width: 40,
                 height: 4,
@@ -71,7 +79,7 @@ class LockDurationScreen extends ConsumerWidget {
                       child: const Text(
                         'Cancel',
                         style: TextStyle(
-                          color: Color(0xFFA1A1AA), // Very subtle soft gray
+                          color: Color(0xFFA1A1AA),
                           fontSize: 16,
                           fontWeight: FontWeight.w500,
                         ),
@@ -93,11 +101,18 @@ class LockDurationScreen extends ConsumerWidget {
                       ),
                       onPressed: () {
                         if (tempDuration < 30) {
-                          tempDuration = 30; // Minimum 30 minutes
+                          tempDuration = 30;
                         }
-                        ref
-                            .read(createLockProvider.notifier)
-                            .setDuration(appId, tempDuration);
+                        if (appId.isEmpty) {
+                          // iOS: single shared duration, no appId to key by
+                          ref
+                              .read(createLockProvider.notifier)
+                              .setIosDuration(tempDuration);
+                        } else {
+                          ref
+                              .read(createLockProvider.notifier)
+                              .setDuration(appId, tempDuration);
+                        }
                         Navigator.pop(context);
                       },
                       child: const Text(
@@ -119,7 +134,7 @@ class LockDurationScreen extends ConsumerWidget {
                   data: const CupertinoThemeData(
                     brightness: Brightness.dark,
                     textTheme: CupertinoTextThemeData(
-                      pickerTextStyle: const TextStyle(
+                      pickerTextStyle: TextStyle(
                         color: Colors.white,
                         fontSize: 22,
                         fontWeight: FontWeight.w500,
@@ -146,38 +161,13 @@ class LockDurationScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(createLockProvider);
 
+    if (Platform.isIOS) {
+      return _buildIosScaffold(context, ref, state);
+    }
+
     return Scaffold(
       backgroundColor: const Color(0xFFF9FAFB),
-      appBar: AppBar(
-        surfaceTintColor: Colors.transparent,
-        backgroundColor: Colors.white,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: const Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Lock Duration',
-              style: TextStyle(
-                color: Colors.black,
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            Text(
-              'How should app be locked?',
-              style: TextStyle(
-                color: Color(0xFF676E79),
-                fontSize: 12,
-                fontWeight: FontWeight.normal,
-              ),
-            ),
-          ],
-        ),
-      ),
+      appBar: _appBar(context),
       body: Column(
         children: [
           Expanded(
@@ -187,7 +177,7 @@ class LockDurationScreen extends ConsumerWidget {
               itemBuilder: (context, index) {
                 final app = selectedApps[index];
                 final durationMinutes =
-                    state.selectedAppDurations[app.id] ?? 30; // 30 min default
+                    state.selectedAppDurations[app.id] ?? 30;
                 return _AppDurationTile(
                   app: app,
                   selectedDuration: _formatDurationValue(durationMinutes),
@@ -213,6 +203,153 @@ class LockDurationScreen extends ConsumerWidget {
             },
           ),
         ],
+      ),
+    );
+  }
+
+  AppBar _appBar(BuildContext context) {
+    return AppBar(
+      surfaceTintColor: Colors.transparent,
+      backgroundColor: Colors.white,
+      elevation: 0,
+      leading: IconButton(
+        icon: const Icon(Icons.arrow_back, color: Colors.black),
+        onPressed: () => Navigator.pop(context),
+      ),
+      title: const Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Lock Duration',
+            style: TextStyle(
+              color: Colors.black,
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          Text(
+            'How should app be locked?',
+            style: TextStyle(
+              color: Color(0xFF676E79),
+              fontSize: 12,
+              fontWeight: FontWeight.normal,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ─── iOS: single shared duration, no per-app tile list ──────────────
+
+  Widget _buildIosScaffold(BuildContext context, WidgetRef ref, CreateLockState state) {
+    return Scaffold(
+      backgroundColor: const Color(0xFFF9FAFB),
+      appBar: _appBar(context),
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: Colors.grey.withValues(alpha: 0.08)),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.03),
+                    blurRadius: 15,
+                    spreadRadius: 2,
+                    offset: const Offset(0, 5),
+                  ),
+                ],
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    _iosSelectionLabel(state.iosSelectedAppCount, state.iosSelectedCategoryCount),
+                    style: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF1F2937),
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  const Text(
+                    'Set Restriction Timer',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF4B5563),
+                      letterSpacing: 0.2,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  GestureDetector(
+                    onTap: () => _showDurationPicker(
+                      context,
+                      ref,
+                      '',
+                      state.iosDurationMinutes,
+                    ),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFE5A4E).withValues(alpha: 0.06),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: const Color(0xFFFE5A4E).withValues(alpha: 0.2),
+                          width: 1.5,
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Row(
+                            children: [
+                              const Icon(
+                                CupertinoIcons.timer,
+                                size: 20,
+                                color: Color(0xFFFE5A4E),
+                              ),
+                              const SizedBox(width: 10),
+                              Text(
+                                _formatDurationValue(state.iosDurationMinutes),
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w700,
+                                  color: Color(0xFFFE5A4E),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const Icon(
+                            Icons.unfold_more_rounded,
+                            color: Color(0xFFFE5A4E),
+                            size: 22,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+      bottomNavigationBar: _BottomButton(
+        isLoading: state.status == CreateLockStatus.submitting,
+        onPressed: () async {
+          await ref.read(createLockProvider.notifier).confirmIosLock();
+          final updatedState = ref.read(createLockProvider);
+          if (updatedState.status == CreateLockStatus.success) {
+            ref.read(homeProvider.notifier).loadData();
+            context.goNamed(RouteNames.home);
+          }
+        },
       ),
     );
   }
@@ -391,17 +528,17 @@ class _BottomButton extends StatelessWidget {
               ),
               child: isLoading
                   ? const SizedBox(
-                      height: 24,
-                      width: 24,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                      ),
-                    )
+                height: 24,
+                width: 24,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                ),
+              )
                   : const Text(
-                      'Continue',
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                    ),
+                'Continue',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              ),
             ),
           ),
         ),
