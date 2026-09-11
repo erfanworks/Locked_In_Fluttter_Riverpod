@@ -1,5 +1,7 @@
+import 'dart:io' show Platform;
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:locked_in/core/services/app_monitoring_service.dart';
+import 'package:locked_in/core/services/shield_service.dart';
 import 'package:locked_in/features/home/data/models/home_stats_model.dart';
 import 'package:locked_in/features/home/data/models/locked_app_model.dart';
 import 'package:locked_in/core/network/local_storage.dart';
@@ -13,6 +15,7 @@ abstract class HomeLocalDataSource {
 
 class HomeLocalDataSourceImpl implements HomeLocalDataSource {
   final AppMonitoringService _monitoringService = AppMonitoringService();
+  final ShieldService _shieldService = ShieldService();
 
   @override
   Future<void> unlockApp(String appId) async {
@@ -39,13 +42,18 @@ class HomeLocalDataSourceImpl implements HomeLocalDataSource {
       }
     }
 
-    // Sync native side to immediately unlock
-    await _monitoringService.updateAppLockUntil(appId, 0);
+    if (Platform.isIOS) {
+      // iOS: one shared shield covers the whole picked selection
+      await _shieldService.unlockApps();
+    } else {
+      // Sync native side to immediately unlock
+      await _monitoringService.updateAppLockUntil(appId, 0);
 
-    // Re-fetch active locks to update the blocked list on native side
-    final locks = await getActiveLocks();
-    final activeIds = locks.map((a) => a.id).toList();
-    await _monitoringService.updateBlockedApps(activeIds);
+      // Re-fetch active locks to update the blocked list on native side
+      final locks = await getActiveLocks();
+      final activeIds = locks.map((a) => a.id).toList();
+      await _monitoringService.updateBlockedApps(activeIds);
+    }
   }
 
   @override
