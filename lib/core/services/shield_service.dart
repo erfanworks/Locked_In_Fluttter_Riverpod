@@ -26,13 +26,20 @@ class ShieldService {
   }
 
   /// Opens Apple's native app picker; returns number of apps/categories selected
-  Future<int> showAppPicker() async {
+  /// Opens Apple's native app picker; returns selected app & category counts
+  Future<({int apps, int categories})> showAppPicker() async {
     try {
-      final int? result = await _channel.invokeMethod('showAppPicker');
-      return result ?? 0;
+      final result = await _channel.invokeMethod('showAppPicker');
+      if (result is Map) {
+        return (
+        apps: result['apps'] as int? ?? 0,
+        categories: result['categories'] as int? ?? 0,
+        );
+      }
+      return (apps: 0, categories: 0);
     } on PlatformException catch (e) {
       print("Failed to show app picker: ${e.message}");
-      return 0;
+      return (apps: 0, categories: 0);
     }
   }
 
