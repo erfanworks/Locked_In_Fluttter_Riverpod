@@ -87,20 +87,35 @@ class _AppLockTileState extends ConsumerState<AppLockTile> {
           ),
           child: Row(
             children: [
-              AppIconWidget(
-                app: AppToLockEntity(
-                  id: widget.item.id,
-                  name: widget.item.name,
-                  category: widget.item.category,
-                  iconKey: widget.item.iconKey,
-                  iconBytes: widget.item.iconBytes,
+              if (widget.item.iosAppCount != null)
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: AppColors.primary.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Icon(Icons.lock_rounded, color: AppColors.primary),
+                )
+              else
+                AppIconWidget(
+                  app: AppToLockEntity(
+                    id: widget.item.id,
+                    name: widget.item.name,
+                    category: widget.item.category,
+                    iconKey: widget.item.iconKey,
+                    iconBytes: widget.item.iconBytes,
+                  ),
                 ),
-              ),
               const SizedBox(width: 14),
               Expanded(
                 child: _AppInfo(
-                  name: widget.item.name,
-                  category: widget.item.category,
+                  name: widget.item.iosAppCount != null
+                      ? '${widget.item.iosAppCount} Apps Locked'
+                      : widget.item.name,
+                  category: widget.item.iosAppCount != null
+                      ? ''
+                      : widget.item.category,
                 ),
               ),
               _TimeBadge(duration: _formatDuration(_remaining)),
