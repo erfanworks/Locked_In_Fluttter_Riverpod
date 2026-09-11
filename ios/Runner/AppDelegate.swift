@@ -72,7 +72,7 @@ private let activityName = DeviceActivityName("com.lockedinlimited.locked_in.loc
     }
   }
 
-  private func showAppPicker(result: @escaping FlutterResult) {
+private func showAppPicker(result: @escaping FlutterResult) {
     guard let topVC = topViewController() else {
       result(FlutterError(code: "NO_VC", message: "No root view controller found", details: nil))
       return
@@ -83,13 +83,16 @@ private let activityName = DeviceActivityName("com.lockedinlimited.locked_in.loc
     let picker = FamilyActivityPickerView(selection: selection) { [weak self] newSelection in
       self?.saveSelection(newSelection)
       topVC.dismiss(animated: true) {
-        result(newSelection.applicationTokens.count)
+        result([
+          "apps": newSelection.applicationTokens.count,
+          "categories": newSelection.categoryTokens.count
+        ])
       }
     }
     let hosting = UIHostingController(rootView: picker)
     hosting.modalPresentationStyle = .formSheet
     topVC.present(hosting, animated: true)
-  }
+}
 
   private func lockApps(durationMinutes: Int, result: @escaping FlutterResult) {
     guard let selection = loadSelection() else {
