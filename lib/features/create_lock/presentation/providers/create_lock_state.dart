@@ -11,6 +11,10 @@ class CreateLockState {
   final String searchQuery;
   final String? errorMessage;
 
+  // iOS-only: Apple's picker doesn't expose per-app id/name, only a count
+  final int iosSelectedAppCount;
+  final int iosDurationMinutes;
+
   const CreateLockState({
     this.status = CreateLockStatus.initial,
     this.allApps = const [],
@@ -19,9 +23,12 @@ class CreateLockState {
     this.selectedAppDurations = const {},
     this.searchQuery = '',
     this.errorMessage,
+    this.iosSelectedAppCount = 0,
+    this.iosDurationMinutes = 30,
   });
 
   bool get hasSelection => selectedAppIds.isNotEmpty;
+  bool get hasIosSelection => iosSelectedAppCount > 0;
 
   CreateLockState copyWith({
     CreateLockStatus? status,
@@ -31,6 +38,8 @@ class CreateLockState {
     Map<String, int>? selectedAppDurations,
     String? searchQuery,
     String? errorMessage,
+    int? iosSelectedAppCount,
+    int? iosDurationMinutes,
   }) {
     return CreateLockState(
       status: status ?? this.status,
@@ -40,6 +49,8 @@ class CreateLockState {
       selectedAppDurations: selectedAppDurations ?? this.selectedAppDurations,
       searchQuery: searchQuery ?? this.searchQuery,
       errorMessage: errorMessage ?? this.errorMessage,
+      iosSelectedAppCount: iosSelectedAppCount ?? this.iosSelectedAppCount,
+      iosDurationMinutes: iosDurationMinutes ?? this.iosDurationMinutes,
     );
   }
 }
