@@ -110,9 +110,7 @@ class _AppLockTileState extends ConsumerState<AppLockTile> {
               const SizedBox(width: 14),
               Expanded(
                 child: _AppInfo(
-                  name: widget.item.iosAppCount != null
-                      ? '${widget.item.iosAppCount} Apps Locked'
-                      : widget.item.name,
+                  name: widget.item.name,
                   category: widget.item.iosAppCount != null
                       ? ''
                       : widget.item.category,
