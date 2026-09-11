@@ -8,6 +8,6 @@ abstract class CreateLockRepository {
 
   // iOS-only
   Future<Either<Failure, bool>> requestIosAuthorization();
-  Future<Either<Failure, int>> pickIosApps();
+  Future<Either<Failure, ({int apps, int categories})>> pickIosApps();
   Future<Either<Failure, void>> createIosLock(int durationMinutes);
 }
