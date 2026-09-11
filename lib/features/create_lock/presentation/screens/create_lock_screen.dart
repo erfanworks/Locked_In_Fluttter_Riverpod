@@ -1,3 +1,4 @@
+import 'dart:io' show Platform;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:locked_in/core/constants/app_colors.dart';
@@ -14,6 +15,10 @@ class CreateLockScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(createLockProvider);
+
+    if (Platform.isIOS) {
+      return _IosCreateLockScreen(state: state);
+    }
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -39,10 +44,10 @@ class CreateLockScreen extends ConsumerWidget {
   }
 
   Widget _buildBody(
-    BuildContext context,
-    WidgetRef ref,
-    CreateLockState state,
-  ) {
+      BuildContext context,
+      WidgetRef ref,
+      CreateLockState state,
+      ) {
     if (state.status == CreateLockStatus.loading ||
         (state.status == CreateLockStatus.initial && state.allApps.isEmpty)) {
       return const Center(
@@ -81,6 +86,106 @@ class CreateLockScreen extends ConsumerWidget {
         ),
       ],
     );
+  }
+}
+
+// ─── iOS: Apple's native picker replaces the checkbox list ──────────────────
+
+class _IosCreateLockScreen extends ConsumerWidget {
+  final CreateLockState state;
+  const _IosCreateLockScreen({required this.state});
+
+  Future<void> _openPicker(BuildContext context, WidgetRef ref) async {
+    final notifier = ref.read(createLockProvider.notifier);
+    final authorized = await notifier.requestIosAuthorization();
+    if (!authorized) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Screen Time permission is required')),
+      );
+      return;
+    }
+    await notifier.pickIosApps();
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: const CreateLockAppBar(),
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: [
+            GestureDetector(
+              onTap: () => _openPicker(context, ref),
+              child: Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: Colors.grey.withValues(alpha: 0.08)),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.03),
+                      blurRadius: 15,
+                      spreadRadius: 2,
+                      offset: const Offset(0, 5),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: AppColors.primary.withOpacity(0.1),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: const Icon(Icons.apps_rounded, color: AppColors.primary),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Text(
+                        _selectionLabel(state.iosSelectedAppCount, state.iosSelectedCategoryCount),
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFF1F2937),
+                        ),
+                      ),
+                    ),
+                    const Icon(Icons.chevron_right_rounded, color: AppColors.gray),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+      bottomNavigationBar: _ContinueButton(
+        enabled: state.hasIosSelection,
+        onTap: () {
+          ref.read(createLockProvider.notifier).resetStatus();
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => const LockDurationScreen(selectedApps: [])),
+          );
+        },
+      ),
+    );
+  }
+
+  String _selectionLabel(int apps, int categories) {
+    if (apps == 0 && categories == 0) return 'Select apps to lock';
+    final parts = <String>[];
+    if (apps > 0) {
+      parts.add('$apps app${apps > 1 ? "s" : ""}');
+    }
+    if (categories > 0) {
+      parts.add('$categories categor${categories > 1 ? "ies" : "y"}');
+    }
+    return '${parts.join(", ")} selected';
   }
 }
 
