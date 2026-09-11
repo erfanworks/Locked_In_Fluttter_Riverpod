@@ -271,8 +271,6 @@
 				0352FD853052B97D008728B8 /* ShieldMonitor */,
 			);
 			name = ShieldMonitor;
-			packageProductDependencies = (
-			);
 			productName = ShieldMonitor;
 			productReference = 0352FD823052B97D008728B8 /* ShieldMonitor.appex */;
 			productType = "com.apple.product-type.app-extension";
@@ -293,8 +291,6 @@
 				0352FD9C3052B9B7008728B8 /* ShieldConfig */,
 			);
 			name = ShieldConfig;
-			packageProductDependencies = (
-			);
 			productName = ShieldConfig;
 			productReference = 0352FD973052B9B7008728B8 /* ShieldConfig.appex */;
 			productType = "com.apple.product-type.app-extension";
@@ -325,13 +321,13 @@
 				9D47833BF038CCFCA08D9F06 /* [CP] Check Pods Manifest.lock */,
 				9740EEB61CF901F6004384FC /* Run Script */,
 				97C146EA1CF9000F007C117D /* Sources */,
+				0352FD923052B97D008728B8 /* Embed Foundation Extensions */,
+				981BC4D2C87BDA67A66F5DD3 /* [CP] Embed Pods Frameworks */,
+				34AB79F18735B87DB7276330 /* [CP] Copy Pods Resources */,
 				97C146EB1CF9000F007C117D /* Frameworks */,
 				97C146EC1CF9000F007C117D /* Resources */,
 				9705A1C41CF9048500538489 /* Embed Frameworks */,
 				3B06AD1E1E4923F5004D2608 /* Thin Binary */,
-				981BC4D2C87BDA67A66F5DD3 /* [CP] Embed Pods Frameworks */,
-				34AB79F18735B87DB7276330 /* [CP] Copy Pods Resources */,
-				0352FD923052B97D008728B8 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
@@ -655,7 +651,7 @@
 				MARKETING_VERSION = 1.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = "com.lockedinlimited.locked-in.ShieldMonitor";
+				PRODUCT_BUNDLE_IDENTIFIER = com.lockedinlimited.lockedin.ShieldMonitor;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -698,7 +694,7 @@
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MARKETING_VERSION = 1.0;
 				MTL_FAST_MATH = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = "com.lockedinlimited.locked-in.ShieldMonitor";
+				PRODUCT_BUNDLE_IDENTIFIER = com.lockedinlimited.lockedin.ShieldMonitor;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -739,7 +735,7 @@
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MARKETING_VERSION = 1.0;
 				MTL_FAST_MATH = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = "com.lockedinlimited.locked-in.ShieldMonitor";
+				PRODUCT_BUNDLE_IDENTIFIER = com.lockedinlimited.lockedin.ShieldMonitor;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -781,7 +777,7 @@
 				MARKETING_VERSION = 1.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = "com.lockedinlimited.locked-in.ShieldConfig";
+				PRODUCT_BUNDLE_IDENTIFIER = com.lockedinlimited.lockedin.ShieldConfig;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -824,7 +820,7 @@
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MARKETING_VERSION = 1.0;
 				MTL_FAST_MATH = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = "com.lockedinlimited.locked-in.ShieldConfig";
+				PRODUCT_BUNDLE_IDENTIFIER = com.lockedinlimited.lockedin.ShieldConfig;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -865,7 +861,7 @@
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MARKETING_VERSION = 1.0;
 				MTL_FAST_MATH = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = "com.lockedinlimited.locked-in.ShieldConfig";
+				PRODUCT_BUNDLE_IDENTIFIER = com.lockedinlimited.lockedin.ShieldConfig;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -936,6 +932,8 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				DEVELOPMENT_TEAM = 57TVSH3L4Z;
 				ENABLE_BITCODE = NO;
@@ -945,8 +943,9 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.lockedinlimited.locked_in;
+				PRODUCT_BUNDLE_IDENTIFIER = com.lockedinlimited.lockedin;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
@@ -1121,6 +1120,8 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				DEVELOPMENT_TEAM = 57TVSH3L4Z;
 				ENABLE_BITCODE = NO;
@@ -1130,8 +1131,9 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.lockedinlimited.locked_in;
+				PRODUCT_BUNDLE_IDENTIFIER = com.lockedinlimited.lockedin;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
@@ -1146,6 +1148,8 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				DEVELOPMENT_TEAM = 57TVSH3L4Z;
 				ENABLE_BITCODE = NO;
@@ -1155,8 +1159,9 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.lockedinlimited.locked_in;
+				PRODUCT_BUNDLE_IDENTIFIER = com.lockedinlimited.lockedin;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
