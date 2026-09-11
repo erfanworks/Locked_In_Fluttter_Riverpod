@@ -4,17 +4,29 @@ import 'package:locked_in/features/create_lock/data/repositories/create_lock_rep
 import 'package:locked_in/features/create_lock/domain/entities/app_to_lock_entity.dart';
 import 'package:locked_in/features/create_lock/domain/usecases/create_lock_usecase.dart';
 import 'package:locked_in/features/create_lock/domain/usecases/get_available_apps_usecase.dart';
+import 'package:locked_in/features/create_lock/domain/usecases/request_ios_authorization_usecase.dart';
+import 'package:locked_in/features/create_lock/domain/usecases/pick_ios_apps_usecase.dart';
+import 'package:locked_in/features/create_lock/domain/usecases/create_ios_lock_usecase.dart';
 import 'package:locked_in/features/create_lock/presentation/providers/create_lock_state.dart';
 
 class CreateLockNotifier extends StateNotifier<CreateLockState> {
   final GetAvailableAppsUseCase _getApps;
   final CreateLockUseCase _createLock;
+  final RequestIosAuthorizationUseCase _requestIosAuth;
+  final PickIosAppsUseCase _pickIosApps;
+  final CreateIosLockUseCase _createIosLock;
 
   CreateLockNotifier({
     required GetAvailableAppsUseCase getApps,
     required CreateLockUseCase createLock,
+    required RequestIosAuthorizationUseCase requestIosAuth,
+    required PickIosAppsUseCase pickIosApps,
+    required CreateIosLockUseCase createIosLock,
   }) : _getApps = getApps,
        _createLock = createLock,
+       _requestIosAuth = requestIosAuth,
+       _pickIosApps = pickIosApps,
+       _createIosLock = createIosLock,
        super(const CreateLockState()) {
     loadApps();
   }
@@ -73,7 +85,6 @@ class CreateLockNotifier extends StateNotifier<CreateLockState> {
     if (!state.hasSelection) return;
     state = state.copyWith(status: CreateLockStatus.submitting);
 
-    // Filter durations to only include selected apps
     final selectedDurations = <String, int>{};
     for (var id in state.selectedAppIds) {
       selectedDurations[id] = state.selectedAppDurations[id] ?? 30;
@@ -89,6 +100,49 @@ class CreateLockNotifier extends StateNotifier<CreateLockState> {
         status: CreateLockStatus.success,
         selectedAppIds: {},
         selectedAppDurations: {},
+      ),
+    );
+  }
+
+  // ─── iOS-only ─────────────────────────────────────────────
+
+  Future<bool> requestIosAuthorization() async {
+    final result = await _requestIosAuth();
+    return result.getOrElse((_) => false);
+  }
+
+  Future<void> pickIosApps() async {
+    final result = await _pickIosApps();
+    result.fold(
+          (f) => state = state.copyWith(
+        status: CreateLockStatus.failure,
+        errorMessage: f.message,
+      ),
+          (selection) => state = state.copyWith(
+        iosSelectedAppCount: selection.apps,
+        iosSelectedCategoryCount: selection.categories,
+      ),
+    );
+  }
+
+  void setIosDuration(int minutes) {
+    state = state.copyWith(iosDurationMinutes: minutes);
+  }
+
+  Future<void> confirmIosLock() async {
+    if (!state.hasIosSelection) return;
+    state = state.copyWith(status: CreateLockStatus.submitting);
+
+    final result = await _createIosLock(state.iosDurationMinutes);
+    result.fold(
+      (f) => state = state.copyWith(
+        status: CreateLockStatus.failure,
+        errorMessage: f.message,
+      ),
+      (_) => state = state.copyWith(
+        status: CreateLockStatus.success,
+        iosSelectedAppCount: 0,
+        iosSelectedCategoryCount: 0,
       ),
     );
   }
@@ -112,10 +166,25 @@ final _createLockUseCaseProvider = Provider(
   (ref) => CreateLockUseCase(ref.read(_createLockRepositoryProvider)),
 );
 
+final _requestIosAuthProvider = Provider(
+  (ref) => RequestIosAuthorizationUseCase(ref.read(_createLockRepositoryProvider)),
+);
+
+final _pickIosAppsProvider = Provider(
+  (ref) => PickIosAppsUseCase(ref.read(_createLockRepositoryProvider)),
+);
+
+final _createIosLockProvider = Provider(
+  (ref) => CreateIosLockUseCase(ref.read(_createLockRepositoryProvider)),
+);
+
 final createLockProvider =
     StateNotifierProvider.autoDispose<CreateLockNotifier, CreateLockState>(
       (ref) => CreateLockNotifier(
         getApps: ref.read(_getAvailableAppsProvider),
         createLock: ref.read(_createLockUseCaseProvider),
+        requestIosAuth: ref.read(_requestIosAuthProvider),
+        pickIosApps: ref.read(_pickIosAppsProvider),
+        createIosLock: ref.read(_createIosLockProvider),
       ),
     );
