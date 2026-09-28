@@ -1,23 +1,27 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:locked_in/core/constants/app_colors.dart';
 import 'package:locked_in/core/router/route_names.dart';
 import 'package:locked_in/features/create_lock/domain/entities/app_to_lock_entity.dart';
 import 'package:locked_in/features/home/domain/entities/locked_app_entity.dart';
+import 'package:locked_in/features/home/presentation/providers/home_notifier.dart';
 import 'package:locked_in/shared/widgets/app_icon_widget.dart';
 
-class AppLockedDetailScreen extends StatefulWidget {
+class AppLockedDetailScreen extends ConsumerStatefulWidget {
   final LockedAppEntity app;
 
   const AppLockedDetailScreen({super.key, required this.app});
 
   @override
-  State<AppLockedDetailScreen> createState() => _AppLockedDetailScreenState();
+  ConsumerState<AppLockedDetailScreen> createState() =>
+      _AppLockedDetailScreenState();
 }
 
-class _AppLockedDetailScreenState extends State<AppLockedDetailScreen> {
+class _AppLockedDetailScreenState
+    extends ConsumerState<AppLockedDetailScreen> {
   Timer? _timer;
   late Duration _remaining;
 
@@ -56,15 +60,61 @@ class _AppLockedDetailScreenState extends State<AppLockedDetailScreen> {
     return '${twoDigits(d.inMinutes)}:${twoDigits(d.inSeconds.remainder(60))}';
   }
 
+  String _getFormattedTitle(int count, String appName) {
+    if (count > 1) {
+      return '$count apps are locked';
+    }
+
+    var cleanName = appName.trim();
+    if (cleanName.toLowerCase().endsWith(' is locked')) {
+      return cleanName;
+    }
+    if (cleanName.toLowerCase().endsWith(' locked')) {
+      cleanName =
+          cleanName.substring(0, cleanName.length - ' locked'.length).trim();
+    }
+
+    if (cleanName.isEmpty) {
+      return '1 app is locked';
+    }
+    return '$cleanName is locked';
+  }
+
+  Widget _buildTopIcon(int count, LockedAppEntity app) {
+    if (count == 1) {
+      final appEntity = AppToLockEntity(
+        id: app.id,
+        name: app.name,
+        category: app.category,
+        iconKey: app.iconKey,
+        iconBytes: app.iconBytes,
+      );
+      return AppIconWidget(app: appEntity, size: 96.w);
+    }
+    return Icon(
+      Icons.grid_view_rounded,
+      size: 56.w,
+      color: const Color(0xFF8E8E93),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final appEntity = AppToLockEntity(
-      id: widget.app.id,
-      name: widget.app.name,
-      category: widget.app.category,
-      iconKey: widget.app.iconKey,
-      iconBytes: widget.app.iconBytes,
-    );
+    final activeLocks = ref.watch(homeProvider).activeLocks;
+
+    final int count;
+    final List<LockedAppEntity> selectedApps;
+
+    if (widget.app.iosAppCount != null && widget.app.iosAppCount! > 0) {
+      count = widget.app.iosAppCount!;
+      selectedApps = [widget.app];
+    } else {
+      count = 1;
+      selectedApps = activeLocks.isNotEmpty ? activeLocks : [widget.app];
+    }
+
+    final displayApp = widget.app;
+    final titleText = _getFormattedTitle(count, displayApp.name);
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -77,30 +127,32 @@ class _AppLockedDetailScreenState extends State<AppLockedDetailScreen> {
           onPressed: () => Navigator.pop(context),
         ),
       ),
-      body: Center(
-        child: Padding(
+      body: SafeArea(
+        child: SingleChildScrollView(
           padding: EdgeInsets.symmetric(horizontal: 24.w),
           child: Column(
             children: [
-              SizedBox(height: 40.h),
+              SizedBox(height: 20.h),
 
               // ─── App Icon with lock badge ─────────────────────────────
               Stack(
                 alignment: Alignment.bottomRight,
                 children: [
                   Container(
-                    width: 160.w,
-                    height: 160.w,
-                    padding: EdgeInsets.all(24.w),
+                    width: 140.w,
+                    height: 140.w,
+                    padding: EdgeInsets.all(20.w),
                     decoration: const BoxDecoration(
                       color: Color(0xFFFEF2F1),
                       shape: BoxShape.circle,
                     ),
-                    child: AppIconWidget(app: appEntity, size: 112.w),
+                    child: Center(
+                      child: _buildTopIcon(count, displayApp),
+                    ),
                   ),
                   Container(
-                    width: 38.w,
-                    height: 38.w,
+                    width: 36.w,
+                    height: 36.w,
                     decoration: BoxDecoration(
                       color: AppColors.primary,
                       shape: BoxShape.circle,
@@ -117,11 +169,11 @@ class _AppLockedDetailScreenState extends State<AppLockedDetailScreen> {
                 ],
               ),
 
-              SizedBox(height: 24.h),
+              SizedBox(height: 20.h),
 
-              // ─── App name ─────────────────────────────────────────────
+              // ─── App name / Status title ──────────────────────────────
               Text(
-                '${widget.app.name} is Locked',
+                titleText,
                 style: TextStyle(
                   fontSize: 22.sp,
                   fontWeight: FontWeight.bold,
@@ -130,25 +182,26 @@ class _AppLockedDetailScreenState extends State<AppLockedDetailScreen> {
                 textAlign: TextAlign.center,
               ),
 
-              SizedBox(height: 8.h),
+              if (count == 1 && displayApp.category.isNotEmpty) ...[
+                SizedBox(height: 6.h),
+                Text(
+                  displayApp.category,
+                  style: TextStyle(fontSize: 13.sp, color: AppColors.gray),
+                ),
+              ],
 
-              Text(
-                widget.app.category,
-                style: TextStyle(fontSize: 13.sp, color: AppColors.gray),
-              ),
-
-              SizedBox(height: 48.h),
+              SizedBox(height: 36.h),
 
               // ─── Countdown section ────────────────────────────────────
               Text(
                 'This app will be available in:',
                 style: TextStyle(
-                  fontSize: 16.sp,
+                  fontSize: 15.sp,
                   color: const Color(0xFF676E79),
                 ),
               ),
 
-              SizedBox(height: 20.h),
+              SizedBox(height: 16.h),
 
               _CountdownDisplay(
                 remaining: _remaining,
@@ -156,7 +209,16 @@ class _AppLockedDetailScreenState extends State<AppLockedDetailScreen> {
                 lockUntil: widget.app.lockUntil,
               ),
 
-              const Spacer(),
+              SizedBox(height: 32.h),
+
+              // ─── Selected Apps List ───────────────────────────────────
+              _buildSelectedAppsSection(
+                selectedApps,
+                count,
+                widget.app.iosAppCount,
+              ),
+
+              SizedBox(height: 32.h),
 
               // ─── Emergency unlock ─────────────────────────────────────
               _EmergencyUnlockButton(
@@ -165,11 +227,39 @@ class _AppLockedDetailScreenState extends State<AppLockedDetailScreen> {
                   extra: widget.app,
                 ),
               ),
-              SizedBox(height: 60.h),
+              SizedBox(height: 40.h),
             ],
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildSelectedAppsSection(
+    List<LockedAppEntity> apps,
+    int count,
+    int? iosAppCount,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Align(
+          alignment: Alignment.centerLeft,
+          child: Text(
+            'Selected Apps',
+            style: TextStyle(
+              fontSize: 16.sp,
+              fontWeight: FontWeight.bold,
+              color: const Color(0xFF373737),
+            ),
+          ),
+        ),
+        SizedBox(height: 12.h),
+        if (iosAppCount != null && iosAppCount > 1)
+          _IosSelectedSummaryCard(count: iosAppCount)
+        else
+          ...apps.map((app) => _SelectedAppItemTile(app: app)),
+      ],
     );
   }
 }
@@ -290,6 +380,187 @@ class _EmergencyUnlockButton extends StatelessWidget {
               fontSize: 16.sp,
               fontWeight: FontWeight.w500,
               color: const Color(0xFF676E79),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ─── Selected App Item Tile ────────────────────────────────────────────────────
+
+class _SelectedAppItemTile extends StatelessWidget {
+  final LockedAppEntity app;
+
+  const _SelectedAppItemTile({required this.app});
+
+  @override
+  Widget build(BuildContext context) {
+    final appEntity = AppToLockEntity(
+      id: app.id,
+      name: app.name,
+      category: app.category,
+      iconKey: app.iconKey,
+      iconBytes: app.iconBytes,
+    );
+
+    return Container(
+      margin: EdgeInsets.only(bottom: 10.h),
+      padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12.r),
+        border: Border.all(color: const Color(0xFFEEEEEE)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.02),
+            blurRadius: 4,
+            offset: const Offset(0, 1),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          AppIconWidget(app: appEntity, size: 40.w),
+          SizedBox(width: 12.w),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  app.name,
+                  style: TextStyle(
+                    fontSize: 14.sp,
+                    fontWeight: FontWeight.w600,
+                    color: const Color(0xFF373737),
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                if (app.category.isNotEmpty) ...[
+                  SizedBox(height: 2.h),
+                  Text(
+                    app.category,
+                    style: TextStyle(
+                      fontSize: 12.sp,
+                      color: AppColors.gray,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          Container(
+            padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+            decoration: BoxDecoration(
+              color: const Color(0xFFFEF2F1),
+              borderRadius: BorderRadius.circular(20.r),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.lock_rounded, size: 12.w, color: AppColors.primary),
+                SizedBox(width: 4.w),
+                Text(
+                  'Locked',
+                  style: TextStyle(
+                    fontSize: 11.sp,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.primary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ─── iOS Selected Summary Card ────────────────────────────────────────────────
+
+class _IosSelectedSummaryCard extends StatelessWidget {
+  final int count;
+
+  const _IosSelectedSummaryCard({required this.count});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12.r),
+        border: Border.all(color: const Color(0xFFEEEEEE)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.02),
+            blurRadius: 4,
+            offset: const Offset(0, 1),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 40.w,
+            height: 40.w,
+            decoration: BoxDecoration(
+              color: AppColors.primary.withValues(alpha: 0.1),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              Icons.apps_rounded,
+              color: AppColors.primary,
+              size: 20.w,
+            ),
+          ),
+          SizedBox(width: 12.w),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '$count Apps Selected',
+                  style: TextStyle(
+                    fontSize: 14.sp,
+                    fontWeight: FontWeight.w600,
+                    color: const Color(0xFF373737),
+                  ),
+                ),
+                SizedBox(height: 2.h),
+                Text(
+                  'Locked via iOS Screen Time',
+                  style: TextStyle(
+                    fontSize: 12.sp,
+                    color: AppColors.gray,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Container(
+            padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+            decoration: BoxDecoration(
+              color: const Color(0xFFFEF2F1),
+              borderRadius: BorderRadius.circular(20.r),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.lock_rounded, size: 12.w, color: AppColors.primary),
+                SizedBox(width: 4.w),
+                Text(
+                  'Locked',
+                  style: TextStyle(
+                    fontSize: 11.sp,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.primary,
+                  ),
+                ),
+              ],
             ),
           ),
         ],

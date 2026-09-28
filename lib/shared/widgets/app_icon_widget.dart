@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:locked_in/core/constants/app_images.dart';
 import 'package:locked_in/features/create_lock/domain/entities/app_to_lock_entity.dart';
 import 'package:locked_in/features/home/presentation/utils/app_icon_mapper.dart';
 
@@ -10,7 +11,7 @@ class AppIconWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (app.iconBytes != null) {
+    if (app.iconBytes != null && app.iconBytes!.isNotEmpty) {
       return Container(
         width: size,
         height: size,
@@ -35,7 +36,33 @@ class _DefaultIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final iconData = AppIconMapper.fromKey(app.iconKey);
+    final keyToUse = app.iconKey.isNotEmpty ? app.iconKey : app.name;
+    final iconData = AppIconMapper.fromKey(keyToUse);
+
+    // If default app icon and no brand match, display lock image asset
+    if (iconData.icon == Icons.apps &&
+        (app.iconKey.isEmpty || app.iconKey == 'lock' || app.iconKey == app.id)) {
+      return Container(
+        width: size,
+        height: size,
+        padding: EdgeInsets.all(size * 0.12),
+        decoration: const BoxDecoration(
+          color: Color(0xFFFEF2F1),
+          shape: BoxShape.circle,
+        ),
+        child: Image.asset(
+          AppImages.lock,
+          fit: BoxFit.contain,
+          errorBuilder: (_, __, ___) => Container(
+            width: size,
+            height: size,
+            decoration: BoxDecoration(color: iconData.color, shape: BoxShape.circle),
+            child: Icon(iconData.icon, color: Colors.white, size: size * 0.47),
+          ),
+        ),
+      );
+    }
+
     return Container(
       width: size,
       height: size,
