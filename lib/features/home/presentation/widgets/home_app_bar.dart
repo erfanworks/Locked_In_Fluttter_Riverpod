@@ -32,28 +32,44 @@ class _TitleSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
       children: [
-        const Row(
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Text(
+            const Text(
               AppStrings.appName,
               style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.w900,
-                color: AppColors.black,
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+                color: Colors.black,
                 letterSpacing: -0.5,
               ),
             ),
-            SizedBox(width: 6),
-            Text('🔒', style: TextStyle(fontSize: 20)),
+            Transform.translate(
+              offset: const Offset(-15, 0),
+              child: Image.asset(
+                'assets/images/logo_lock_img.png',
+                width: 58,
+                height: 58,
+                fit: BoxFit.contain,
+              ),
+            ),
           ],
         ),
-        const SizedBox(height: 2),
-        Text(
-          dateLabel,
-          style: const TextStyle(fontSize: 12, color: AppColors.gray),
-          overflow: TextOverflow.ellipsis,
-          maxLines: 1,
+        Transform.translate(
+          offset: const Offset(0, -12),
+          child: Text(
+            dateLabel,
+            style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w400,
+              color: Color(0xFF6B7280),
+            ),
+            overflow: TextOverflow.ellipsis,
+            maxLines: 1,
+          ),
         ),
       ],
     );

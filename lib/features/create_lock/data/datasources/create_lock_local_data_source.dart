@@ -127,6 +127,15 @@ class CreateLockLocalDataSourceImpl implements CreateLockLocalDataSource {
     );
 
     await box.put(sessionId, lockedModel.toJson());
+    final sessionsBox = await Hive.openBox('lock_sessions');
+    await sessionsBox.put(sessionId, {
+      'id': sessionId,
+      'appId': sessionId,
+      'appName': label,
+      'startTime': now.toIso8601String(),
+      'endTime': lockUntil.toIso8601String(),
+      'userId': LocalStorage.userId,
+    });
     await _shieldService.lockApps(durationMinutes);
   }
 

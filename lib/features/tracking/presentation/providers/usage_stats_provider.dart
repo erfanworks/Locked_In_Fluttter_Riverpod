@@ -84,9 +84,11 @@ class UsageStatsNotifier extends StateNotifier<UsageStatsState> {
     loadStats();
   }
 
-  Future<void> loadStats() async {
+  Future<void> loadStats({bool silent = false}) async {
     // Set loading while keeping current data
-    state = state.copyWith(isLoading: true, errorMessage: null);
+    if (!silent) {
+      state = state.copyWith(isLoading: true, errorMessage: null);
+    }
 
     try {
       final now = DateTime.now();
@@ -94,7 +96,9 @@ class UsageStatsNotifier extends StateNotifier<UsageStatsState> {
 
       // Perform IO and Native calls concurrently
       final results = await Future.wait([
-        _monitoringService.getAppUsageStats(date: todayStr),
+        _monitoringService
+            .getAppUsageStats(date: todayStr)
+            .catchError((_) => <Map<String, dynamic>>[]),
         LockTimeCalculator.getSessions(),
       ]);
 
@@ -172,6 +176,40 @@ class UsageStatsNotifier extends StateNotifier<UsageStatsState> {
         isLoading: false, 
         errorMessage: "Unable to load usage data"
       );
+    }
+  }
+
+  /// Only recomputes locked-time numbers from Hive sessions
+  /// (no native usage query, no loading spinner).
+  Future<void> refreshFocusOnly() async {
+    try {
+      final sessions = await LockTimeCalculator.getSessions();
+      final now = DateTime.now();
+
+      double minsFor(DateTime d) =>
+          LockTimeCalculator.calculateLockedMinutesForDate(
+            sessions: sessions,
+            date: d,
+            now: now,
+          );
+      Duration toDur(double mins) => Duration(seconds: (mins * 60).round());
+
+      final weekTrend = <DayUsage>[];
+      for (int i = 0; i < 7; i++) {
+        final date = now.subtract(Duration(days: i));
+        weekTrend.add(DayUsage(date, toDur(minsFor(date))));
+      }
+
+      if (!mounted) return;
+      state = state.copyWith(
+        totalUsage: toDur(minsFor(now)),
+        yesterdayTotalUsage: toDur(
+          minsFor(now.subtract(const Duration(days: 1))),
+        ),
+        weeklyStats: weekTrend.reversed.toList(),
+      );
+    } catch (e) {
+      dev.log('refreshFocusOnly failed: $e');
     }
   }
 }

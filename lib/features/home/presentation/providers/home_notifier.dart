@@ -67,6 +67,20 @@ class HomeNotifier extends StateNotifier<HomeState> {
     );
   }
 
+  Future<void> refreshSilently() async {
+    final locksResult = await _getActiveLocks();
+    final statsResult = await _getHomeStats();
+    if (!mounted) return;
+    locksResult.fold(
+      (_) {},
+      (locks) => state = state.copyWith(activeLocks: locks),
+    );
+    statsResult.fold(
+      (_) {},
+      (stats) => state = state.copyWith(stats: stats),
+    );
+  }
+
   Future<void> unlockApp(String appId) async {
     final result = await _unlockApp(appId);
     result.fold(
