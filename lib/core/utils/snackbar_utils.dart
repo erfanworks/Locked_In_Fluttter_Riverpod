@@ -11,6 +11,11 @@ class AppSnackBar {
   }) {
     final scaffoldMessenger = ScaffoldMessenger.of(context);
 
+    final cleanMessage = message.replaceFirst(
+      RegExp(r'^(\s*Exception:\s*)+'),
+      '',
+    );
+
     // Clear existing snackbars to avoid overlap
     scaffoldMessenger.removeCurrentSnackBar();
 
@@ -26,7 +31,7 @@ class AppSnackBar {
             SizedBox(width: 12.w),
             Expanded(
               child: CommonText(
-                message,
+                cleanMessage,
                 fontSize: 14,
                 fontWeight: FontWeight.w500,
                 color: Colors.white,

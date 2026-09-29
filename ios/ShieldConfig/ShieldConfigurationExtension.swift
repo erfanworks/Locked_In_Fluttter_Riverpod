@@ -5,22 +5,29 @@ import UIKit
 class ShieldConfigurationExtension: ShieldConfigurationDataSource {
 
     override func configuration(shielding application: Application) -> ShieldConfiguration {
-        return buildConfiguration()
+        return buildConfiguration(name: application.localizedDisplayName)
     }
 
     override func configuration(shielding application: Application, in category: ActivityCategory) -> ShieldConfiguration {
-        return buildConfiguration()
+        return buildConfiguration(name: application.localizedDisplayName)
     }
 
     override func configuration(shielding webDomain: WebDomain) -> ShieldConfiguration {
-        return buildConfiguration()
+        return buildConfiguration(name: webDomain.domain)
     }
 
     override func configuration(shielding webDomain: WebDomain, in category: ActivityCategory) -> ShieldConfiguration {
-        return buildConfiguration()
+        return buildConfiguration(name: webDomain.domain)
     }
 
-    private func buildConfiguration() -> ShieldConfiguration {
+    private func buildConfiguration(name: String?) -> ShieldConfiguration {
+        let target: String
+        if let name = name, !name.isEmpty {
+            target = "'\(name)'"
+        } else {
+            target = "this app"
+        }
+
         return ShieldConfiguration(
             backgroundBlurStyle: .none,
             backgroundColor: .white,
@@ -30,7 +37,7 @@ class ShieldConfigurationExtension: ShieldConfigurationDataSource {
                 color: UIColor(red: 0x37/255.0, green: 0x37/255.0, blue: 0x37/255.0, alpha: 1.0)
             ),
             subtitle: ShieldConfiguration.Label(
-                text: "This app is temporarily locked. Stay focused on your goals!",
+                text: "You've temporarily locked \(target) to stay focused on your goals.",
                 color: UIColor(red: 0x67/255.0, green: 0x6E/255.0, blue: 0x79/255.0, alpha: 1.0)
             ),
             primaryButtonLabel: ShieldConfiguration.Label(

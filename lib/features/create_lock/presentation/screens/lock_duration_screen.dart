@@ -228,7 +228,7 @@ class LockDurationScreen extends ConsumerWidget {
             ),
           ),
           Text(
-            'How should app be locked?',
+            'How long should app be locked?',
             style: TextStyle(
               color: Color(0xFF676E79),
               fontSize: 12,
