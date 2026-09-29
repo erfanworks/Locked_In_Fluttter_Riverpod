@@ -24,9 +24,9 @@ class ShieldConfigurationExtension: ShieldConfigurationDataSource {
         return ShieldConfiguration(
             backgroundBlurStyle: .none,
             backgroundColor: .white,
-            icon: nil,
+            icon: UIImage(named: "ShieldLock"),
             title: ShieldConfiguration.Label(
-                text: "locked in 🔒",
+                text: "Locked In 🔒",
                 color: UIColor(red: 0x37/255.0, green: 0x37/255.0, blue: 0x37/255.0, alpha: 1.0)
             ),
             subtitle: ShieldConfiguration.Label(
