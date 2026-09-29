@@ -69,7 +69,8 @@ class _RequestCodeScreenState extends ConsumerState<RequestCodeScreen> {
 
         AppSnackBar.showSuccess(
           context,
-          next.successMessage ?? 'App unlocked successfully!',
+          (next.successMessage ?? 'App unlocked successfully!')
+              .replaceFirst(RegExp(r'^Otp\b'), 'OTP'),
         );
         Navigator.of(context).popUntil((route) => route.isFirst);
       }
@@ -100,7 +101,7 @@ class _RequestCodeScreenState extends ConsumerState<RequestCodeScreen> {
               ),
               SizedBox(height: 32.h),
               Text(
-                'Request Approved!',
+                'Request Received!',
                 style: TextStyle(
                   fontSize: 26.sp,
                   fontWeight: FontWeight.bold,

@@ -201,7 +201,7 @@ class _RequestSentScreenState extends State<RequestSentScreen> {
                 ),
                 SizedBox(height: 2.h),
                 Text(
-                  "Most request are approved within a few minutes",
+                  "Most requests are received within a few minutes",
                   style: TextStyle(
                     fontSize: 12.sp,
                     color: const Color(0xFFFF5247).withOpacity(0.8),

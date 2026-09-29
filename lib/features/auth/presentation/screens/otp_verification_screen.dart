@@ -104,7 +104,7 @@ class _OTPVerificationScreenState extends ConsumerState<OTPVerificationScreen> {
             Column(
               children: [
                 const CommonText(
-                  'Dont get OTP?',
+                  "Didn't get a code?",
                   fontSize: 14,
                   fontWeight: FontWeight.w400,
                   color: AppColors.white800,

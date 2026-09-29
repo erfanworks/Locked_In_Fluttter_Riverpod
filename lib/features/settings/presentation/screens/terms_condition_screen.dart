@@ -33,7 +33,7 @@ class TermsConditionScreen extends ConsumerWidget {
                     ),
                   ),
                   SizedBox(width: 8.w),
-                  Column(
+                  const Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       CommonText(
@@ -64,7 +64,7 @@ class TermsConditionScreen extends ConsumerWidget {
                         'body': Style(
                           fontSize: FontSize(14.sp),
                           color: const Color(0xFF4B5563),
-                          lineHeight: LineHeight(1.6),
+                          lineHeight: const LineHeight(1.6),
                         ),
                       },
                     );

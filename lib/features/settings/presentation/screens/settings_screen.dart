@@ -80,7 +80,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             // About App Section
             _buildSectionHeader('About App'),
             _buildSettingTile(
-              title: 'Terms & Condition',
+              title: 'Terms and Conditions',
               onTap: () => context.push(RoutePaths.termsCondition),
             ),
             _buildSettingTile(
