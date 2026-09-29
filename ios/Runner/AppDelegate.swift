@@ -220,6 +220,8 @@ private struct SelectedAppsContent: View {
     switch mode {
     case "icon": iconView
     case "title": titleView
+    case "tileIcon": tileIconView
+    case "tileName": tileNameView
     default: listView
     }
   }
@@ -246,6 +248,29 @@ private struct SelectedAppsContent: View {
     .font(.system(size: 22, weight: .bold))
     .foregroundColor(textColor)
     .frame(maxWidth: .infinity)
+  }
+
+  @ViewBuilder private var tileIconView: some View {
+    if let t = selection.applicationTokens.first {
+      Label(t).labelStyle(.iconOnly).scaleEffect(1.4)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    } else if let c = selection.categoryTokens.first {
+      Label(c).labelStyle(.iconOnly).scaleEffect(1.4)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+  }
+
+  @ViewBuilder private var tileNameView: some View {
+    Group {
+      if let t = selection.applicationTokens.first {
+        Label(t).labelStyle(.titleOnly)
+      } else if let c = selection.categoryTokens.first {
+        Label(c).labelStyle(.titleOnly)
+      }
+    }
+    .font(.system(size: 15, weight: .semibold))
+    .foregroundColor(textColor)
+    .frame(maxWidth: .infinity, alignment: .leading)
   }
 
   private var listView: some View {

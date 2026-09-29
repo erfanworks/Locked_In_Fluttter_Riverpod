@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:io' show Platform;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:locked_in/core/constants/app_colors.dart';
@@ -87,7 +89,15 @@ class _AppLockTileState extends ConsumerState<AppLockTile> {
           ),
           child: Row(
             children: [
-              if (widget.item.iosAppCount != null)
+              if (Platform.isIOS && widget.item.iosAppCount == 1)
+                const SizedBox(
+                  width: 44,
+                  height: 44,
+                  child: IgnorePointer(
+                    child: _IosNativeLabel(mode: 'tileIcon'),
+                  ),
+                )
+              else if (widget.item.iosAppCount != null)
                 Container(
                   width: 44,
                   height: 44,
@@ -109,12 +119,19 @@ class _AppLockTileState extends ConsumerState<AppLockTile> {
                 ),
               const SizedBox(width: 14),
               Expanded(
-                child: _AppInfo(
-                  name: widget.item.name,
-                  category: widget.item.iosAppCount != null
-                      ? ''
-                      : widget.item.category,
-                ),
+                child: (Platform.isIOS && widget.item.iosAppCount == 1)
+                    ? const SizedBox(
+                        height: 24,
+                        child: IgnorePointer(
+                          child: _IosNativeLabel(mode: 'tileName'),
+                        ),
+                      )
+                    : _AppInfo(
+                        name: widget.item.name,
+                        category: widget.item.iosAppCount != null
+                            ? ''
+                            : widget.item.category,
+                      ),
               ),
               _TimeBadge(duration: _formatDuration(_remaining)),
             ],
@@ -176,6 +193,20 @@ class _TimeBadge extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _IosNativeLabel extends StatelessWidget {
+  final String mode;
+  const _IosNativeLabel({required this.mode});
+
+  @override
+  Widget build(BuildContext context) {
+    return UiKitView(
+      viewType: 'locked_in/selected_apps',
+      creationParams: {'mode': mode},
+      creationParamsCodec: const StandardMessageCodec(),
     );
   }
 }
