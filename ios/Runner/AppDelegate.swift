@@ -37,6 +37,7 @@ private let activityName = DeviceActivityName("com.lockedinlimited.locked_in.loc
     channel.setMethodCallHandler { [weak self] call, result in
       self?.handle(call, result: result)
     }
+    registrar.register(SelectedAppsViewFactory(), withId: "locked_in/selected_apps")
   }
 
   private func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
@@ -169,5 +170,117 @@ private struct FamilyActivityPickerView: View {
           onDone(selection)
         })
     }
+  }
+}
+
+// MARK: - Selected apps native view (Flutter PlatformView)
+
+private final class SelectedAppsViewFactory: NSObject, FlutterPlatformViewFactory {
+  func createArgsCodec() -> FlutterMessageCodec & NSObjectProtocol {
+    FlutterStandardMessageCodec.sharedInstance()
+  }
+
+  func create(withFrame frame: CGRect, viewIdentifier viewId: Int64, arguments args: Any?) -> FlutterPlatformView {
+    let mode = (args as? [String: Any])?["mode"] as? String ?? "list"
+    return SelectedAppsPlatformView(frame: frame, mode: mode)
+  }
+}
+
+private final class SelectedAppsPlatformView: NSObject, FlutterPlatformView {
+  private let host: UIHostingController<SelectedAppsContent>
+
+  init(frame: CGRect, mode: String) {
+    host = UIHostingController(rootView: SelectedAppsContent(mode: mode))
+    host.view.backgroundColor = .clear
+    host.view.frame = frame
+    super.init()
+  }
+
+  func view() -> UIView { host.view }
+}
+
+private struct SelectedAppsContent: View {
+  let mode: String
+  private let selection: FamilyActivitySelection
+  private let textColor = Color(red: 0x37/255.0, green: 0x37/255.0, blue: 0x37/255.0)
+  private let primary = Color(red: 0xFE/255.0, green: 0x5A/255.0, blue: 0x4E/255.0)
+
+  init(mode: String) {
+    self.mode = mode
+    let defaults = UserDefaults(suiteName: appGroupId)
+    if let data = defaults?.data(forKey: selectionKey),
+       let s = try? JSONDecoder().decode(FamilyActivitySelection.self, from: data) {
+      selection = s
+    } else {
+      selection = FamilyActivitySelection()
+    }
+  }
+
+  var body: some View {
+    switch mode {
+    case "icon": iconView
+    case "title": titleView
+    default: listView
+    }
+  }
+
+  @ViewBuilder private var iconView: some View {
+    if let t = selection.applicationTokens.first {
+      Label(t).labelStyle(.iconOnly).scaleEffect(3)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    } else if let c = selection.categoryTokens.first {
+      Label(c).labelStyle(.iconOnly).scaleEffect(3)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+  }
+
+  @ViewBuilder private var titleView: some View {
+    HStack(spacing: 6) {
+      if let t = selection.applicationTokens.first {
+        Label(t).labelStyle(.titleOnly)
+      } else if let c = selection.categoryTokens.first {
+        Label(c).labelStyle(.titleOnly)
+      }
+      Text("is locked")
+    }
+    .font(.system(size: 22, weight: .bold))
+    .foregroundColor(textColor)
+    .frame(maxWidth: .infinity)
+  }
+
+  private var listView: some View {
+    VStack(spacing: 10) {
+      ForEach(Array(selection.applicationTokens), id: \.self) { token in
+        row { Label(token) }
+      }
+      ForEach(Array(selection.categoryTokens), id: \.self) { token in
+        row { Label(token) }
+      }
+    }
+    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+  }
+
+  private func row<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+    HStack {
+      content()
+        .font(.system(size: 14, weight: .semibold))
+        .foregroundColor(textColor)
+      Spacer()
+      HStack(spacing: 4) {
+        Image(systemName: "lock.fill").font(.system(size: 10))
+        Text("Locked").font(.system(size: 11, weight: .semibold))
+      }
+      .foregroundColor(primary)
+      .padding(.horizontal, 10)
+      .padding(.vertical, 4)
+      .background(Capsule().fill(primary.opacity(0.1)))
+    }
+    .padding(.horizontal, 14)
+    .frame(height: 52)
+    .background(RoundedRectangle(cornerRadius: 12).fill(Color.white))
+    .overlay(
+      RoundedRectangle(cornerRadius: 12)
+        .stroke(Color(red: 0xEE/255.0, green: 0xEE/255.0, blue: 0xEE/255.0), lineWidth: 1)
+    )
   }
 }

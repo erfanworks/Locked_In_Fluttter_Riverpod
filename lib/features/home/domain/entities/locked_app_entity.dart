@@ -11,6 +11,7 @@ class LockedAppEntity extends Equatable {
   final DateTime lockUntil;
   final String? userId;
   final int? iosAppCount; // set only for the iOS generic locked-session entry
+  final String? groupId;
 
   const LockedAppEntity({
     required this.id,
@@ -22,6 +23,7 @@ class LockedAppEntity extends Equatable {
     this.iconBytes,
     this.userId,
     this.iosAppCount,
+    this.groupId,
   });
 
   @override
@@ -35,5 +37,6 @@ class LockedAppEntity extends Equatable {
     lockUntil,
     userId,
     iosAppCount,
+    groupId,
   ];
 }

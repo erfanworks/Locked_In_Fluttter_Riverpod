@@ -11,6 +11,7 @@ class LockedAppModel extends LockedAppEntity {
     super.iconBytes,
     super.userId,
     super.iosAppCount,
+    super.groupId,
   });
 
   factory LockedAppModel.fromJson(Map<String, dynamic> json) => LockedAppModel(
@@ -23,6 +24,7 @@ class LockedAppModel extends LockedAppEntity {
     iconBytes: json['icon_bytes'],
     userId: json['userId'] as String?,
     iosAppCount: json['ios_app_count'] as int?,
+    groupId: json['group_id'] as String?,
   );
 
   Map<String, dynamic> toJson() => {
@@ -35,5 +37,6 @@ class LockedAppModel extends LockedAppEntity {
     'icon_bytes': iconBytes,
     'userId': userId,
     'ios_app_count': iosAppCount,
+    'group_id': groupId,
   };
 }

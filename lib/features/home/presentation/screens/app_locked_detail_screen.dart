@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:io' show Platform;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
@@ -81,6 +83,13 @@ class _AppLockedDetailScreenState
   }
 
   Widget _buildTopIcon(int count, LockedAppEntity app) {
+    if (Platform.isIOS && app.iosAppCount == 1) {
+      return const SizedBox(
+        width: 96,
+        height: 96,
+        child: _IosNativeSelectedApps(mode: 'icon'),
+      );
+    }
     if (count == 1) {
       final appEntity = AppToLockEntity(
         id: app.id,
@@ -109,8 +118,12 @@ class _AppLockedDetailScreenState
       count = widget.app.iosAppCount!;
       selectedApps = [widget.app];
     } else {
-      count = 1;
-      selectedApps = activeLocks.isNotEmpty ? activeLocks : [widget.app];
+      final gid = widget.app.groupId;
+      final session = gid == null
+          ? <LockedAppEntity>[]
+          : activeLocks.where((a) => a.groupId == gid).toList();
+      selectedApps = session.isNotEmpty ? session : [widget.app];
+      count = selectedApps.length;
     }
 
     final displayApp = widget.app;
@@ -172,15 +185,22 @@ class _AppLockedDetailScreenState
               SizedBox(height: 20.h),
 
               // ─── App name / Status title ──────────────────────────────
-              Text(
-                titleText,
-                style: TextStyle(
-                  fontSize: 22.sp,
-                  fontWeight: FontWeight.bold,
-                  color: const Color(0xFF373737),
+              if (Platform.isIOS && count == 1 && widget.app.iosAppCount != null)
+                const SizedBox(
+                  height: 32,
+                  width: double.infinity,
+                  child: _IosNativeSelectedApps(mode: 'title'),
+                )
+              else
+                Text(
+                  titleText,
+                  style: TextStyle(
+                    fontSize: 22.sp,
+                    fontWeight: FontWeight.bold,
+                    color: const Color(0xFF373737),
+                  ),
+                  textAlign: TextAlign.center,
                 ),
-                textAlign: TextAlign.center,
-              ),
 
               if (count == 1 && displayApp.category.isNotEmpty) ...[
                 SizedBox(height: 6.h),
@@ -255,8 +275,11 @@ class _AppLockedDetailScreenState
           ),
         ),
         SizedBox(height: 12.h),
-        if (iosAppCount != null && iosAppCount > 1)
-          _IosSelectedSummaryCard(count: iosAppCount)
+        if (Platform.isIOS && iosAppCount != null && iosAppCount > 0)
+          SizedBox(
+            height: iosAppCount * 62.0,
+            child: const _IosNativeSelectedApps(mode: 'list'),
+          )
         else
           ...apps.map((app) => _SelectedAppItemTile(app: app)),
       ],
@@ -565,6 +588,20 @@ class _IosSelectedSummaryCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _IosNativeSelectedApps extends StatelessWidget {
+  final String mode;
+  const _IosNativeSelectedApps({required this.mode});
+
+  @override
+  Widget build(BuildContext context) {
+    return UiKitView(
+      viewType: 'locked_in/selected_apps',
+      creationParams: {'mode': mode},
+      creationParamsCodec: const StandardMessageCodec(),
     );
   }
 }

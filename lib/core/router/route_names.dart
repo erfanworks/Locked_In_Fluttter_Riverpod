@@ -21,6 +21,7 @@ class RouteNames {
   static const String subscriptionHistory = 'subscription-history';
   static const String notifications = 'notifications';
   static const String paymentSuccess = 'payment-success';
+  static const String permissionIntro = 'permission-intro';
 }
 
 class RoutePaths {
@@ -50,4 +51,5 @@ class RoutePaths {
   static const String subscriptionHistory = '/subscription-history';
   static const String notifications = '/notifications';
   static const String paymentSuccess = '/payment-success';
+  static const String permissionIntro = '/permission-intro';
 }

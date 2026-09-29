@@ -37,6 +37,8 @@ import 'package:locked_in/features/settings/presentation/screens/terms_condition
 import 'package:locked_in/features/settings/presentation/screens/privacy_policy_screen.dart';
 import 'package:locked_in/shared/widgets/common_bottom_nav_bar.dart';
 import 'package:locked_in/features/settings/presentation/screens/subscription_screen.dart';
+import 'package:locked_in/features/permission_intro/presentation/providers/permission_intro_provider.dart';
+import 'package:locked_in/features/permission_intro/presentation/screens/permission_intro_screen.dart';
 
 final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
 final GlobalKey<NavigatorState> shellNavigatorKey = GlobalKey<NavigatorState>();
@@ -48,16 +50,20 @@ final routerProvider = Provider<GoRouter>((ref) {
     refreshListenable: Listenable.merge([
       RouterRefreshStream(ref.watch(authProvider.notifier).stream),
       RouterRefreshStream(ref.watch(onboardingProvider.notifier).stream),
+      RouterRefreshStream(ref.watch(permissionIntroProvider.notifier).stream),
     ]),
     redirect: (context, state) {
       final authState = ref.read(authProvider);
       final isOnboardingCompleted = ref.read(onboardingProvider);
+      final isPermissionIntroDone = ref.read(permissionIntroProvider);
 
       final isAuthenticated = authState.status == AuthStatus.authenticated;
       final isInitial = authState.status == AuthStatus.initial;
 
       final isSplashing = state.matchedLocation == RoutePaths.splash;
       final isOnboarding = state.matchedLocation == RoutePaths.onboarding;
+      final isPermissionIntro =
+          state.matchedLocation == RoutePaths.permissionIntro;
       final isAuthRoute =
           state.matchedLocation == RoutePaths.login ||
           state.matchedLocation == RoutePaths.register ||
@@ -80,6 +86,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       if (isSplashing) {
         if (!isOnboardingCompleted) return RoutePaths.onboarding;
         if (!isAuthenticated) return RoutePaths.login;
+        if (!isPermissionIntroDone) return RoutePaths.permissionIntro;
         if (!authState.isSubscribed) return RoutePaths.subscription;
         return RoutePaths.home;
       }
@@ -94,6 +101,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         return RoutePaths.login;
       }
 
+      // 3.5 Permission intro (once, right after login/signup)
+      if (isAuthenticated && !isPermissionIntroDone) {
+        return isPermissionIntro ? null : RoutePaths.permissionIntro;
+      }
+
       // 4. Handle Subscription Requirement
       if (isAuthenticated && !authState.isSubscribed) {
         // Allow user verify screen if that's where they are coming from
@@ -105,7 +117,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       }
 
       // 5. Handle Authenticated users trying to access Auth/Onboarding routes
-      if (isAuthenticated && (isAuthRoute || isOnboarding)) {
+      if (isAuthenticated && (isAuthRoute || isOnboarding || isPermissionIntro)) {
         return authState.isSubscribed
             ? RoutePaths.home
             : RoutePaths.subscription;
@@ -151,6 +163,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: RoutePaths.userVerify,
         builder: (context, state) => const UserVerifyScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.permissionIntro,
+        name: RouteNames.permissionIntro,
+        builder: (context, state) => const PermissionIntroScreen(),
       ),
       // Nested Navigation with ShellRoute
       ShellRoute(

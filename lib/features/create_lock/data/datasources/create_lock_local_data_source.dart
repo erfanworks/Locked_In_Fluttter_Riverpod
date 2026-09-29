@@ -45,6 +45,7 @@ class CreateLockLocalDataSourceImpl implements CreateLockLocalDataSource {
     final apps = await getAvailableApps();
 
     final now = DateTime.now();
+    final groupId = 'grp_${now.millisecondsSinceEpoch}';
     for (var entry in appDurations.entries) {
       final appId = entry.key;
       final durationInMinutes = entry.value;
@@ -62,6 +63,7 @@ class CreateLockLocalDataSourceImpl implements CreateLockLocalDataSource {
         lockUntil: lockUntil,
         iconBytes: appInfo.iconBytes,
         userId: LocalStorage.userId, // Set user ID
+        groupId: groupId,
       );
 
       await box.put(appId, lockedModel.toJson());
@@ -121,7 +123,7 @@ class CreateLockLocalDataSourceImpl implements CreateLockLocalDataSource {
       iconKey: '',
       lockUntil: lockUntil,
       userId: LocalStorage.userId,
-      iosAppCount: _iosPickedAppCount,
+      iosAppCount: _iosPickedAppCount + _iosPickedCategoryCount,
     );
 
     await box.put(sessionId, lockedModel.toJson());
