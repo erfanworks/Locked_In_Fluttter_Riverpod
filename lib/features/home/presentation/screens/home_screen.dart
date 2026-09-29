@@ -1,10 +1,12 @@
 import 'dart:async';
+import 'dart:io' show Platform;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:locked_in/core/constants/app_colors.dart';
 import 'package:locked_in/core/constants/app_strings.dart';
 import 'package:locked_in/core/router/route_names.dart';
+import 'package:locked_in/core/utils/snackbar_utils.dart';
 import 'package:locked_in/features/home/presentation/providers/home_notifier.dart';
 import 'package:locked_in/features/home/presentation/providers/home_state.dart';
 import 'package:locked_in/features/home/presentation/widgets/app_lock_tile.dart';
@@ -45,6 +47,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       ref.read(homeProvider.notifier).checkAccessibilityStatus();
       ref.read(homeProvider.notifier).loadData();
     }
+  }
+
+  bool _hasActiveLock(HomeState state) {
+    final now = DateTime.now();
+    return state.activeLocks.any((l) => l.lockUntil.isAfter(now));
   }
 
   @override
@@ -145,6 +152,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               onTap: () {
                 if (!state.isAccessibilityEnabled) {
                   _showAccessibilityDialog(context, ref);
+                } else if (Platform.isIOS && _hasActiveLock(state)) {
+                  AppSnackBar.showError(
+                    context,
+                    'You already have an active lock. You can create a new one when it ends.',
+                  );
                 } else {
                   context.pushNamed(RouteNames.createLock);
                 }
