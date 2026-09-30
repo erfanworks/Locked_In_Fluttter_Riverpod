@@ -23,47 +23,44 @@ class OnboardingModel {
   });
 }
 
+/// Paragraphs inside [OnboardingModel.description] are separated by a blank
+/// line ("\n\n") and are rendered with extra spacing between them.
 final List<OnboardingModel> onboardingPages = [
   OnboardingModel(
-    title: 'Step 1: done',
+    title: 'Welcome to Locked In',
     description:
-        'Everyone knows they have a phone addiction, but almost none of them do anything about it.',
-    image: AppImages.lock,
+    'Everyone knows they have a phone addiction, but almost none of them do anything about it.',
+    image: AppImages.logoLock,
     pageType: OnboardingPageType.boot,
   ),
-  OnboardingModel(
-    title: 'Create your account',
-    description:
-        'Start with a secure account. No paywall yet — we may add optional 2FA for regulation later.',
-    image: AppImages.accountability,
-    pageType: OnboardingPageType.account,
-  ),
+  // The heading of this page is a platform specific image (iPhone / Samsung),
+  // so no title text or description is rendered.
   OnboardingModel(
     title: 'What is your screen time?',
-    description:
-        'Enter your current daily average so we can show how much time your phone will take over the next 35 years.',
-    image: AppImages.lock,
+    description: '',
     pageType: OnboardingPageType.screenTime,
   ),
   OnboardingModel(
     title: 'What is a focus session?',
     description:
-        'To get your screen time down, use the focus session. Select an app, set a timer, and watch the lock screen appear.',
-    image: AppImages.emergency,
+    'To get your screen time down, use a focus session.\n\n'
+        'Select an app, select how long you want it to be locked for, and watch the app get locked, this means you will not have access to the app until the timer ends.',
+    image: AppImages.logoLock,
     pageType: OnboardingPageType.focusDemo,
   ),
   OnboardingModel(
     title: 'No early escape',
     description:
-        'Most focus apps let you end the session whenever. We make it impossible to open the app before your lock finishes unless your Accountability partner lets you back in.',
-    image: AppImages.accountability,
+    'Most focus apps let you cheat and end the session whenever.\n\n'
+        'Locked In makes it impossible to open the app before your lock finishes unless your accountability partner lets you back in.',
+    image: AppImages.lockedPhone,
     pageType: OnboardingPageType.accountability,
   ),
   OnboardingModel(
-    title: 'Unlock your distraction control',
+    title: 'Accountability Partner',
     description:
-        'Claim back years of time, use unlimited true lock focus sessions, add an accountability partner for extra security, and stay ad free.',
-    image: AppImages.lock,
+    "Set up someone you trust to be an accountability partner. They can let you back into a locked app in an emergency, it's up to them whether it counts as one.",
+    image: AppImages.accountabilityPartner,
     pageType: OnboardingPageType.summary,
   ),
 ];
