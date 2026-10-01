@@ -43,6 +43,18 @@ import '../../features/emergency_unlock/domain/usecases/request_otp_usecase.dart
     as _i766;
 import '../../features/emergency_unlock/domain/usecases/verify_otp_usecase.dart'
     as _i564;
+import '../../features/notifications/data/datasources/notification_remote_data_source.dart'
+    as _i757;
+import '../../features/notifications/data/repositories/notification_repository_impl.dart'
+    as _i361;
+import '../../features/notifications/domain/repositories/notification_repository.dart'
+    as _i367;
+import '../../features/notifications/domain/usecases/get_notifications_use_case.dart'
+    as _i373;
+import '../../features/notifications/domain/usecases/read_all_notifications_use_case.dart'
+    as _i394;
+import '../../features/notifications/domain/usecases/read_notification_use_case.dart'
+    as _i58;
 import '../../features/settings/data/datasources/profile_remote_data_source.dart'
     as _i830;
 import '../../features/settings/data/repositories/profile_repository_impl.dart'
@@ -69,8 +81,13 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i361.Dio>(() => registerModule.dio);
     gh.lazySingleton<_i0.HiveService>(() => _i0.HiveService());
     gh.lazySingleton<_i285.StorageService>(() => _i285.StorageService());
+    gh.lazySingleton<_i757.NotificationRemoteDataSource>(
+        () => _i757.NotificationRemoteDataSourceImpl());
     gh.lazySingleton<_i971.ContactRemoteDataSource>(
         () => _i971.ContactRemoteDataSourceImpl());
+    gh.lazySingleton<_i367.NotificationRepository>(() =>
+        _i361.NotificationRepositoryImpl(
+            gh<_i757.NotificationRemoteDataSource>()));
     gh.lazySingleton<_i830.ProfileRemoteDataSource>(
         () => _i830.ProfileRemoteDataSourceImpl());
     gh.lazySingleton<_i917.EmergencyUnlockRemoteDataSource>(
@@ -95,6 +112,12 @@ extension GetItInjectableX on _i174.GetIt {
         () => _i788.ChangePasswordUseCase(gh<_i787.AuthRepository>()));
     gh.factory<_i30.VerifyEmailUseCase>(
         () => _i30.VerifyEmailUseCase(gh<_i787.AuthRepository>()));
+    gh.lazySingleton<_i373.GetNotificationsUseCase>(() =>
+        _i373.GetNotificationsUseCase(gh<_i367.NotificationRepository>()));
+    gh.lazySingleton<_i58.ReadNotificationUseCase>(
+        () => _i58.ReadNotificationUseCase(gh<_i367.NotificationRepository>()));
+    gh.lazySingleton<_i394.ReadAllNotificationsUseCase>(() =>
+        _i394.ReadAllNotificationsUseCase(gh<_i367.NotificationRepository>()));
     gh.factory<_i1050.GetContactsUseCase>(
         () => _i1050.GetContactsUseCase(gh<_i873.ContactRepository>()));
     gh.factory<_i834.AddContactUseCase>(

@@ -9,6 +9,9 @@ class ApiEndpoints {
   static const String plan = '/plan';
   static const String disclaimer = '/disclaimer';
   static const String subscriptionStripe = '/subscription/stripe';
-  static const String subscriptionHistory =
-      '/subscription/subscription-history';
+  static const String subscriptionHistory = '/subscription/subscription-history';
+  static const String allNotification = '/notification'; //GET
+  static const String readAllNotification = '/notification'; //PATCH
+  static const String readSingleNotification = '/notification/{notificationId}'; //PATCH
+  static const String sendNotification = '/notification/send-notifications'; //POST
 }

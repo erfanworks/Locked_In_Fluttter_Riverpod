@@ -141,12 +141,9 @@ class LockDurationScreen extends ConsumerWidget {
                       ),
                     ),
                   ),
-                  child: CupertinoTimerPicker(
-                    mode: CupertinoTimerPickerMode.hm,
-                    initialTimerDuration: Duration(minutes: tempDuration),
-                    onTimerDurationChanged: (Duration newDuration) {
-                      tempDuration = newDuration.inMinutes;
-                    },
+                  child: _MinDurationWheel(
+                    initialMinutes: tempDuration,
+                    onChanged: (minutes) => tempDuration = minutes,
                   ),
                 ),
               ),
@@ -543,6 +540,136 @@ class _BottomButton extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _MinDurationWheel extends StatefulWidget {
+  final int initialMinutes;
+  final ValueChanged<int> onChanged;
+
+  const _MinDurationWheel({
+    required this.initialMinutes,
+    required this.onChanged,
+  });
+
+  @override
+  State<_MinDurationWheel> createState() => _MinDurationWheelState();
+}
+
+class _MinDurationWheelState extends State<_MinDurationWheel> {
+  static const int _minTotalMinutes = 30;
+
+  late int _hours;
+  late int _minutes;
+  late FixedExtentScrollController _hoursController;
+  late FixedExtentScrollController _minutesController;
+
+  bool get _atZeroHours => _hours == 0;
+  int get _firstMinute => _atZeroHours ? _minTotalMinutes : 0;
+
+  @override
+  void initState() {
+    super.initState();
+    final total = widget.initialMinutes < _minTotalMinutes
+        ? _minTotalMinutes
+        : widget.initialMinutes;
+    final h = total ~/ 60;
+    _hours = h > 23 ? 23 : h;
+    _minutes = total % 60;
+    if (_hours == 0 && _minutes < _minTotalMinutes) {
+      _minutes = _minTotalMinutes;
+    }
+    _hoursController = FixedExtentScrollController(initialItem: _hours);
+    _minutesController = FixedExtentScrollController(
+      initialItem: _minutes - _firstMinute,
+    );
+  }
+
+  @override
+  void dispose() {
+    _hoursController.dispose();
+    _minutesController.dispose();
+    super.dispose();
+  }
+
+  void _notify() => widget.onChanged(_hours * 60 + _minutes);
+
+  void _onHoursChanged(int hours) {
+    final wasZero = _hours == 0;
+    final nowZero = hours == 0;
+    var minutes = _minutes;
+    if (nowZero && minutes < _minTotalMinutes) minutes = _minTotalMinutes;
+
+    setState(() {
+      _hours = hours;
+      _minutes = minutes;
+    });
+
+    // The minutes list changes (30-59 <-> 0-59), so it needs a new controller
+    // pointing at the right row.
+    if (wasZero != nowZero) {
+      final old = _minutesController;
+      _minutesController = FixedExtentScrollController(
+        initialItem: _minutes - _firstMinute,
+      );
+      WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
+    }
+    _notify();
+  }
+
+  void _onMinutesChanged(int index) {
+    _minutes = _firstMinute + index;
+    _notify();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const numberStyle = TextStyle(
+      color: Colors.white,
+      fontSize: 22,
+      fontWeight: FontWeight.w500,
+    );
+    const labelStyle = TextStyle(
+      color: Colors.white,
+      fontSize: 16,
+      fontWeight: FontWeight.w600,
+    );
+
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        SizedBox(
+          width: 90,
+          child: CupertinoPicker(
+            scrollController: _hoursController,
+            itemExtent: 40,
+            onSelectedItemChanged: _onHoursChanged,
+            children: List.generate(
+              24,
+                  (h) => Center(child: Text('$h', style: numberStyle)),
+            ),
+          ),
+        ),
+        const Text('hours', style: labelStyle),
+        const SizedBox(width: 20),
+        SizedBox(
+          width: 90,
+          child: CupertinoPicker(
+            key: ValueKey(_atZeroHours),
+            scrollController: _minutesController,
+            itemExtent: 40,
+            onSelectedItemChanged: _onMinutesChanged,
+            children: List.generate(
+              60 - _firstMinute,
+                  (i) => Center(
+                child: Text('${_firstMinute + i}', style: numberStyle),
+              ),
+            ),
+          ),
+        ),
+        const Text('min', style: labelStyle),
+      ],
     );
   }
 }
