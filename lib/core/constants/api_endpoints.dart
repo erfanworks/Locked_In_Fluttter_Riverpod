@@ -12,6 +12,12 @@ class ApiEndpoints {
   static const String subscriptionHistory = '/subscription/subscription-history';
   static const String allNotification = '/notification'; //GET
   static const String readAllNotification = '/notification'; //PATCH
-  static const String readSingleNotification = '/notification/{notificationId}'; //PATCH
+  static const String readSingleNotification = '/notification'; //PATCH
   static const String sendNotification = '/notification/send-notifications'; //POST
+  static const String createContact = '/contact'; //POST
+  static const String editContact = '/contact'; //PATCH
+  static const String deleteContact = '/contact'; //DEL
+  static const String getAllContacts = '/contact'; //DEL
+  static const String requestForOtp = '/contact/otp-request'; //POST
+  static const String contactVerifyOtp = '/contact/verify-otp'; //POST
 }
