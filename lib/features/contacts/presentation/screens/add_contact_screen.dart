@@ -4,11 +4,16 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:locked_in/core/theme/app_colors.dart';
 import 'package:locked_in/core/utils/snackbar_utils.dart';
 import 'package:locked_in/core/utils/validators.dart';
+import 'package:locked_in/features/contacts/domain/entities/contact_entity.dart';
 import 'package:locked_in/features/contacts/presentation/providers/add_contact_provider.dart';
+import 'package:locked_in/features/contacts/presentation/providers/edit_contact_provider.dart';
 import 'package:locked_in/shared/widgets/common_text_field.dart';
 
 class AddContactScreen extends ConsumerStatefulWidget {
-  const AddContactScreen({super.key});
+  /// When a [contact] is given the screen works as the edit form.
+  final ContactEntity? contact;
+
+  const AddContactScreen({super.key, this.contact});
 
   @override
   ConsumerState<AddContactScreen> createState() => _AddContactScreenState();
@@ -16,9 +21,11 @@ class AddContactScreen extends ConsumerStatefulWidget {
 
 class _AddContactScreenState extends ConsumerState<AddContactScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _nameController = TextEditingController();
-  final _emailController = TextEditingController();
+  late final TextEditingController _nameController;
+  late final TextEditingController _emailController;
   String selectedRelation = 'Family';
+
+  bool get _isEdit => widget.contact != null;
 
   final List<Map<String, dynamic>> relations = [
     {'name': 'Family', 'icon': '🤝'},
@@ -29,15 +36,56 @@ class _AddContactScreenState extends ConsumerState<AddContactScreen> {
   ];
 
   @override
+  void initState() {
+    super.initState();
+    final existing = widget.contact;
+    _nameController = TextEditingController(text: existing?.name ?? '');
+    _emailController = TextEditingController(text: existing?.email ?? '');
+    if (existing != null &&
+        relations.any((r) => r['name'] == existing.relation)) {
+      selectedRelation = existing.relation;
+    }
+  }
+
+  @override
   void dispose() {
     _nameController.dispose();
     _emailController.dispose();
     super.dispose();
   }
 
+  void _submit() {
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+
+    final name = _nameController.text.trim();
+    final email = _emailController.text.trim();
+
+    if (_isEdit) {
+      ref
+          .read(editContactProvider.notifier)
+          .editContact(
+        original: widget.contact!,
+        name: name,
+        email: email,
+        relation: selectedRelation,
+      );
+    } else {
+      ref
+          .read(addContactProvider.notifier)
+          .addContact(
+        name: name,
+        email: email,
+        contact: '',
+        relation: selectedRelation,
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final addContactState = ref.watch(addContactProvider);
+    final isLoading = _isEdit
+        ? ref.watch(editContactProvider).isLoading
+        : ref.watch(addContactProvider).isLoading;
 
     ref.listen(addContactProvider, (previous, next) {
       if (next.errorMessage != null &&
@@ -45,6 +93,16 @@ class _AddContactScreenState extends ConsumerState<AddContactScreen> {
         AppSnackBar.showError(context, next.errorMessage!);
       } else if (next.isSuccess) {
         AppSnackBar.showSuccess(context, 'Contact added successfully');
+        Navigator.pop(context);
+      }
+    });
+
+    ref.listen(editContactProvider, (previous, next) {
+      if (next.errorMessage != null &&
+          next.errorMessage != previous?.errorMessage) {
+        AppSnackBar.showError(context, next.errorMessage!);
+      } else if (next.isSuccess) {
+        AppSnackBar.showSuccess(context, 'Contact updated successfully');
         Navigator.pop(context);
       }
     });
@@ -64,7 +122,7 @@ class _AddContactScreenState extends ConsumerState<AddContactScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Add Trusted Contact',
+              _isEdit ? 'Edit Trusted Contact' : 'Add Trusted Contact',
               style: TextStyle(
                 color: Colors.black,
                 fontSize: 18.sp,
@@ -72,7 +130,9 @@ class _AddContactScreenState extends ConsumerState<AddContactScreen> {
               ),
             ),
             Text(
-              'Add your accountability partner',
+              _isEdit
+                  ? 'Update your accountability partner'
+                  : 'Add your accountability partner',
               style: TextStyle(
                 color: AppColors.textSecondary,
                 fontSize: 12.sp,
@@ -174,20 +234,7 @@ class _AddContactScreenState extends ConsumerState<AddContactScreen> {
                 width: double.infinity,
                 height: 54.h,
                 child: ElevatedButton(
-                  onPressed: addContactState.isLoading
-                      ? null
-                      : () {
-                          if (_formKey.currentState?.validate() ?? false) {
-                            ref
-                                .read(addContactProvider.notifier)
-                                .addContact(
-                                  name: _nameController.text.trim(),
-                                  email: _emailController.text.trim(),
-                                  contact: '',
-                                  relation: selectedRelation,
-                                );
-                          }
-                        },
+                  onPressed: isLoading ? null : _submit,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     disabledBackgroundColor: AppColors.primary,
@@ -198,22 +245,22 @@ class _AddContactScreenState extends ConsumerState<AddContactScreen> {
                       borderRadius: BorderRadius.circular(12.r),
                     ),
                   ),
-                  child: addContactState.isLoading
+                  child: isLoading
                       ? SizedBox(
-                          height: 20.h,
-                          width: 20.h,
-                          child: const CircularProgressIndicator(
-                            color: Colors.white,
-                            strokeWidth: 2,
-                          ),
-                        )
+                    height: 20.h,
+                    width: 20.h,
+                    child: const CircularProgressIndicator(
+                      color: Colors.white,
+                      strokeWidth: 2,
+                    ),
+                  )
                       : Text(
-                          'Confirm',
-                          style: TextStyle(
-                            fontSize: 16.sp,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
+                    _isEdit ? 'Save Changes' : 'Confirm',
+                    style: TextStyle(
+                      fontSize: 16.sp,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ),
               ),
               SizedBox(height: 24.h),
