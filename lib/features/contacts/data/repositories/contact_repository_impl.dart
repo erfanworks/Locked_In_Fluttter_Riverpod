@@ -55,4 +55,36 @@ class ContactRepositoryImpl implements ContactRepository {
       return Left(ServerFailure(e.toString()));
     }
   }
+
+  @override
+  Future<Either<Failure, void>> editContact({
+    required String id,
+    required String name,
+    required String email,
+    required String contact,
+    required String relation,
+  }) async {
+    try {
+      await _remoteDataSource.editContact(
+        id: id,
+        name: name,
+        email: email,
+        contact: contact,
+        relation: relation,
+      );
+      return const Right(null);
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> deleteContact(String id) async {
+    try {
+      await _remoteDataSource.deleteContact(id);
+      return const Right(null);
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
 }

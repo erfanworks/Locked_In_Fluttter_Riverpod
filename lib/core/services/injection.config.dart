@@ -31,6 +31,10 @@ import '../../features/contacts/domain/repositories/contact_repository.dart'
     as _i873;
 import '../../features/contacts/domain/usecases/add_contact_usecase.dart'
     as _i834;
+import '../../features/contacts/domain/usecases/delete_contact_usecase.dart'
+    as _i173;
+import '../../features/contacts/domain/usecases/edit_contact_usecase.dart'
+    as _i955;
 import '../../features/contacts/domain/usecases/get_contacts_usecase.dart'
     as _i1050;
 import '../../features/emergency_unlock/data/datasources/emergency_unlock_remote_data_source.dart'
@@ -122,6 +126,10 @@ extension GetItInjectableX on _i174.GetIt {
         () => _i1050.GetContactsUseCase(gh<_i873.ContactRepository>()));
     gh.factory<_i834.AddContactUseCase>(
         () => _i834.AddContactUseCase(gh<_i873.ContactRepository>()));
+    gh.factory<_i955.EditContactUseCase>(
+        () => _i955.EditContactUseCase(gh<_i873.ContactRepository>()));
+    gh.factory<_i173.DeleteContactUseCase>(
+        () => _i173.DeleteContactUseCase(gh<_i873.ContactRepository>()));
     gh.lazySingleton<_i696.EmergencyUnlockRepository>(() =>
         _i451.EmergencyUnlockRepositoryImpl(
             gh<_i917.EmergencyUnlockRemoteDataSource>()));

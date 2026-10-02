@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:locked_in/core/services/injection.dart';
 import 'package:locked_in/features/contacts/domain/entities/contact_entity.dart';
+import 'package:locked_in/features/contacts/domain/usecases/delete_contact_usecase.dart';
 import 'package:locked_in/features/contacts/domain/usecases/get_contacts_usecase.dart';
 
 // ─── State ────────────────────────────────────────────────────────────────────
@@ -46,9 +47,11 @@ class ContactsState {
 
 class ContactsNotifier extends StateNotifier<ContactsState> {
   final GetContactsUseCase _getContactsUseCase;
+  final DeleteContactUseCase _deleteContactUseCase;
   static const int _limit = 10;
 
-  ContactsNotifier(this._getContactsUseCase) : super(const ContactsState()) {
+  ContactsNotifier(this._getContactsUseCase, this._deleteContactUseCase)
+      : super(const ContactsState()) {
     fetchContacts();
   }
 
@@ -63,11 +66,11 @@ class ContactsNotifier extends StateNotifier<ContactsState> {
     final result = await _getContactsUseCase(page: 1, limit: _limit);
 
     result.fold(
-      (failure) => state = state.copyWith(
+          (failure) => state = state.copyWith(
         isLoading: false,
         errorMessage: failure.message,
       ),
-      (data) => state = state.copyWith(
+          (data) => state = state.copyWith(
         isLoading: false,
         contacts: data.contacts,
         currentPage: 1,
@@ -86,11 +89,11 @@ class ContactsNotifier extends StateNotifier<ContactsState> {
     final result = await _getContactsUseCase(page: nextPage, limit: _limit);
 
     result.fold(
-      (failure) => state = state.copyWith(
+          (failure) => state = state.copyWith(
         isLoadingMore: false,
         errorMessage: failure.message,
       ),
-      (data) => state = state.copyWith(
+          (data) => state = state.copyWith(
         isLoadingMore: false,
         contacts: [...state.contacts, ...data.contacts],
         currentPage: nextPage,
@@ -103,12 +106,36 @@ class ContactsNotifier extends StateNotifier<ContactsState> {
   void onContactAdded(ContactEntity contact) {
     state = state.copyWith(contacts: [contact, ...state.contacts]);
   }
+
+  /// Called after a contact is edited — replaces it in the list
+  void onContactUpdated(ContactEntity updated) {
+    state = state.copyWith(
+      contacts: state.contacts
+          .map((c) => c.id == updated.id ? updated : c)
+          .toList(),
+    );
+  }
+
+  /// Deletes a contact. Returns an error message on failure, otherwise null.
+  Future<String?> deleteContact(String id) async {
+    final result = await _deleteContactUseCase(id);
+
+    return result.fold((failure) => failure.message, (_) {
+      state = state.copyWith(
+        contacts: state.contacts.where((c) => c.id != id).toList(),
+      );
+      return null;
+    });
+  }
 }
 
 // ─── Provider ─────────────────────────────────────────────────────────────────
 
 final contactsProvider = StateNotifierProvider<ContactsNotifier, ContactsState>(
-  (ref) {
-    return ContactsNotifier(getIt<GetContactsUseCase>());
+      (ref) {
+    return ContactsNotifier(
+      getIt<GetContactsUseCase>(),
+      getIt<DeleteContactUseCase>(),
+    );
   },
 );

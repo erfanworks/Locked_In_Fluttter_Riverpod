@@ -37,6 +37,28 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
     }
   }
 
+  void _editContact(ContactEntity contact) {
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => AddContactScreen(contact: contact)),
+    );
+  }
+
+  Future<void> _confirmDelete(ContactEntity contact) async {
+    final result = await showDialog<({String? error})>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => _DeleteContactDialog(contact: contact),
+    );
+
+    if (result == null || !mounted) return;
+
+    if (result.error == null) {
+      AppSnackBar.showSuccess(context, 'Contact deleted successfully');
+    } else {
+      AppSnackBar.showError(context, result.error!);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(contactsProvider);
@@ -94,44 +116,47 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
                   ? const Center(child: CircularProgressIndicator())
                   : state.contacts.isEmpty
                   ? _EmptyState(
-                      onAdd: () => Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => const AddContactScreen(),
-                        ),
-                      ),
-                    )
+                onAdd: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => const AddContactScreen(),
+                  ),
+                ),
+              )
                   : RefreshIndicator(
-                      onRefresh: () =>
-                          ref.read(contactsProvider.notifier).fetchContacts(),
-                      color: theme.AppColors.primary,
-                      child: ListView.builder(
-                        controller: _scrollController,
-                        padding: EdgeInsets.symmetric(horizontal: 20.w),
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        itemCount: state.contacts.length + 1,
-                        itemBuilder: (context, index) {
-                          if (index < state.contacts.length) {
-                            return _ContactListItem(
-                              contact: state.contacts[index],
-                            );
-                          }
-                          // Footer — pagination loader
-                          if (state.hasReachedMax)
-                            return const SizedBox.shrink();
-                          return Padding(
-                            padding: EdgeInsets.symmetric(vertical: 16.h),
-                            child: Center(
-                              child: state.isLoadingMore
-                                  ? CircularProgressIndicator(
-                                      color: theme.AppColors.primary,
-                                      strokeWidth: 2,
-                                    )
-                                  : const SizedBox.shrink(),
-                            ),
-                          );
-                        },
+                onRefresh: () =>
+                    ref.read(contactsProvider.notifier).fetchContacts(),
+                color: theme.AppColors.primary,
+                child: ListView.builder(
+                  controller: _scrollController,
+                  padding: EdgeInsets.symmetric(horizontal: 20.w),
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  itemCount: state.contacts.length + 1,
+                  itemBuilder: (context, index) {
+                    if (index < state.contacts.length) {
+                      final contact = state.contacts[index];
+                      return _ContactListItem(
+                        contact: contact,
+                        onEdit: () => _editContact(contact),
+                        onDelete: () => _confirmDelete(contact),
+                      );
+                    }
+                    // Footer — pagination loader
+                    if (state.hasReachedMax)
+                      return const SizedBox.shrink();
+                    return Padding(
+                      padding: EdgeInsets.symmetric(vertical: 16.h),
+                      child: Center(
+                        child: state.isLoadingMore
+                            ? CircularProgressIndicator(
+                          color: theme.AppColors.primary,
+                          strokeWidth: 2,
+                        )
+                            : const SizedBox.shrink(),
                       ),
-                    ),
+                    );
+                  },
+                ),
+              ),
             ),
           ],
         ),
@@ -228,8 +253,14 @@ class _EmptyState extends StatelessWidget {
 
 class _ContactListItem extends StatelessWidget {
   final ContactEntity contact;
+  final VoidCallback onEdit;
+  final VoidCallback onDelete;
 
-  const _ContactListItem({required this.contact});
+  const _ContactListItem({
+    required this.contact,
+    required this.onEdit,
+    required this.onDelete,
+  });
 
   // Deterministic avatar colour based on first char
   Color _avatarColor(String name) {
@@ -317,7 +348,211 @@ class _ContactListItem extends StatelessWidget {
               ],
             ),
           ),
+          SizedBox(width: 4.w),
+          _ContactMenu(onEdit: onEdit, onDelete: onDelete),
         ],
+      ),
+    );
+  }
+}
+
+// ─── Three-dot menu (Edit / Delete) ───────────────────────────────────────────
+
+enum _ContactAction { edit, delete }
+
+class _ContactMenu extends StatelessWidget {
+  final VoidCallback onEdit;
+  final VoidCallback onDelete;
+
+  const _ContactMenu({required this.onEdit, required this.onDelete});
+
+  @override
+  Widget build(BuildContext context) {
+    const deleteColor = Color(0xFFFF564B);
+
+    return SizedBox(
+      width: 32.w,
+      height: 32.w,
+      child: PopupMenuButton<_ContactAction>(
+        tooltip: '',
+        padding: EdgeInsets.zero,
+        icon: Icon(Icons.more_vert_rounded, size: 22.sp, color: AppColors.gray),
+        color: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        elevation: 6,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12.r),
+        ),
+        onSelected: (action) {
+          switch (action) {
+            case _ContactAction.edit:
+              onEdit();
+              break;
+            case _ContactAction.delete:
+              onDelete();
+              break;
+          }
+        },
+        itemBuilder: (_) => [
+          PopupMenuItem<_ContactAction>(
+            value: _ContactAction.edit,
+            child: Row(
+              children: [
+                Icon(
+                  Icons.edit_outlined,
+                  size: 18.sp,
+                  color: const Color(0xFF373737),
+                ),
+                SizedBox(width: 10.w),
+                Text(
+                  'Edit',
+                  style: TextStyle(
+                    fontSize: 14.sp,
+                    fontWeight: FontWeight.w500,
+                    color: const Color(0xFF373737),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          PopupMenuItem<_ContactAction>(
+            value: _ContactAction.delete,
+            child: Row(
+              children: [
+                Icon(Icons.delete_outline, size: 18.sp, color: deleteColor),
+                SizedBox(width: 10.w),
+                Text(
+                  'Delete',
+                  style: TextStyle(
+                    fontSize: 14.sp,
+                    fontWeight: FontWeight.w500,
+                    color: deleteColor,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ─── Delete confirmation dialog ───────────────────────────────────────────────
+
+class _DeleteContactDialog extends ConsumerStatefulWidget {
+  final ContactEntity contact;
+
+  const _DeleteContactDialog({required this.contact});
+
+  @override
+  ConsumerState<_DeleteContactDialog> createState() =>
+      _DeleteContactDialogState();
+}
+
+class _DeleteContactDialogState extends ConsumerState<_DeleteContactDialog> {
+  bool _isDeleting = false;
+
+  Future<void> _delete() async {
+    setState(() => _isDeleting = true);
+    final error = await ref
+        .read(contactsProvider.notifier)
+        .deleteContact(widget.contact.id);
+    if (!mounted) return;
+    Navigator.pop(context, (error: error));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20.r)),
+      backgroundColor: Colors.white,
+      surfaceTintColor: Colors.transparent,
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 32.h),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'Delete Contact',
+              style: TextStyle(
+                fontSize: 18.sp,
+                fontWeight: FontWeight.w600,
+                color: const Color(0xFF373737),
+              ),
+            ),
+            SizedBox(height: 16.h),
+            Text(
+              'Are you sure you want to delete ${widget.contact.name} from your trusted contacts?',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 14.sp,
+                fontWeight: FontWeight.w400,
+                color: const Color(0xFF676E79),
+                height: 1.5,
+              ),
+            ),
+            SizedBox(height: 32.h),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: _isDeleting
+                        ? null
+                        : () => Navigator.pop(context),
+                    style: OutlinedButton.styleFrom(
+                      padding: EdgeInsets.symmetric(vertical: 14.h),
+                      side: BorderSide(color: Colors.grey.withOpacity(0.5)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8.r),
+                      ),
+                    ),
+                    child: Text(
+                      'Cancel',
+                      style: TextStyle(
+                        fontSize: 16.sp,
+                        fontWeight: FontWeight.w500,
+                        color: const Color(0xFF6B7280),
+                      ),
+                    ),
+                  ),
+                ),
+                SizedBox(width: 16.w),
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: _isDeleting ? null : _delete,
+                    style: ElevatedButton.styleFrom(
+                      padding: EdgeInsets.symmetric(vertical: 14.h),
+                      backgroundColor: const Color(0xFFFF564B),
+                      disabledBackgroundColor: const Color(0xFFFF564B),
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8.r),
+                      ),
+                    ),
+                    child: _isDeleting
+                        ? SizedBox(
+                      height: 20.h,
+                      width: 20.h,
+                      child: const CircularProgressIndicator(
+                        color: Colors.white,
+                        strokeWidth: 2,
+                      ),
+                    )
+                        : Text(
+                      'Delete',
+                      style: TextStyle(
+                        fontSize: 16.sp,
+                        fontWeight: FontWeight.w500,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

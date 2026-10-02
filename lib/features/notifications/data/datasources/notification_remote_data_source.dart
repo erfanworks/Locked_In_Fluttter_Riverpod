@@ -27,7 +27,7 @@ class NotificationRemoteDataSourceImpl implements NotificationRemoteDataSource {
 
     if (response.isSuccess) {
       return NotificationListModel.fromJson(
-        Map<String, dynamic>.from(response.data as Map),
+        Map<String, dynamic>.from(response.data),
       );
     }
     throw Exception(response.message);
@@ -48,7 +48,7 @@ class NotificationRemoteDataSourceImpl implements NotificationRemoteDataSource {
   @override
   Future<void> readOne(String id) async {
     final response = await ApiService.patch(
-      ApiEndpoints.readSingleNotification.replaceFirst('{notificationId}', id),
+      '${ApiEndpoints.readSingleNotification}/$id',
       body: <String, dynamic>{},
     );
 

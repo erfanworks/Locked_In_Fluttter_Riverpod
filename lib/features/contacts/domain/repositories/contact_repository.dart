@@ -15,4 +15,14 @@ abstract class ContactRepository {
     int page = 1,
     int limit = 10,
   });
+
+  Future<Either<Failure, void>> editContact({
+    required String id,
+    required String name,
+    required String email,
+    required String contact,
+    required String relation,
+  });
+
+  Future<Either<Failure, void>> deleteContact(String id);
 }
