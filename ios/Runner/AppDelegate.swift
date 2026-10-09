@@ -4,10 +4,12 @@ import FamilyControls
 import ManagedSettings
 import DeviceActivity
 import SwiftUI
+import FirebaseCore
 
 private let shieldChannelName = "com.lockedinlimited.locked_in/shield"
 private let appGroupId = "group.com.lockedinlimited.locked_in"
 private let selectionKey = "locked_apps_selection"
+private let lockUntilKey = "lock_until_timestamp"
 private let activityName = DeviceActivityName("com.lockedinlimited.locked_in.lockSession")
 
 @main
@@ -21,7 +23,53 @@ private let activityName = DeviceActivityName("com.lockedinlimited.locked_in.loc
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
+    FirebaseApp.configure()
+    UIApplication.shared.registerForRemoteNotifications()
+
+    // Fallback: clear an expired shield whenever the app becomes active
+    NotificationCenter.default.addObserver(
+      forName: UIApplication.didBecomeActiveNotification,
+      object: nil,
+      queue: .main
+    ) { [weak self] _ in
+      self?.unlockIfExpired()
+    }
+
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+  }
+
+  // MARK: - Silent push (APNs)
+
+  override func application(
+    _ application: UIApplication,
+    didFailToRegisterForRemoteNotificationsWithError error: Error
+  ) {
+    print("Failed to register for remote notifications: \(error.localizedDescription)")
+  }
+
+  override func application(
+    _ application: UIApplication,
+    didReceiveRemoteNotification userInfo: [AnyHashable: Any],
+    fetchCompletionHandler completionHandler: @escaping (UIBackgroundFetchResult) -> Void
+  ) {
+    // Clear the shield natively even if Flutter isn't running
+    unlockIfExpired()
+    super.application(
+      application,
+      didReceiveRemoteNotification: userInfo,
+      fetchCompletionHandler: completionHandler
+    )
+  }
+
+  private func unlockIfExpired() {
+    let defaults = UserDefaults(suiteName: appGroupId)
+    guard let lockUntil = defaults?.object(forKey: lockUntilKey) as? Date else { return }
+    if Date() >= lockUntil {
+      store.shield.applications = nil
+      store.shield.applicationCategories = nil
+      DeviceActivityCenter().stopMonitoring([activityName])
+      defaults?.removeObject(forKey: lockUntilKey)
+    }
   }
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
@@ -109,6 +157,9 @@ private func showAppPicker(result: @escaping FlutterResult) {
     let now = Date()
     let end = Calendar.current.date(byAdding: .minute, value: durationMinutes, to: now) ?? now
 
+    // Shared with the silent-push handler so it knows when to clear the shield
+    UserDefaults(suiteName: appGroupId)?.set(end, forKey: lockUntilKey)
+
     let startComp = Calendar.current.dateComponents([.hour, .minute, .second], from: now)
     let endComp = Calendar.current.dateComponents([.hour, .minute, .second], from: end)
     let schedule = DeviceActivitySchedule(
@@ -130,6 +181,7 @@ private func showAppPicker(result: @escaping FlutterResult) {
     store.shield.applications = nil
     store.shield.applicationCategories = nil
     DeviceActivityCenter().stopMonitoring([activityName])
+    UserDefaults(suiteName: appGroupId)?.removeObject(forKey: lockUntilKey)
     result(true)
   }
 

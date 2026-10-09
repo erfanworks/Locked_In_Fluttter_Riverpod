@@ -3,11 +3,8 @@ import ManagedSettings
 
 let store = ManagedSettingsStore()
 
-class ShieldMonitorExtension: DeviceActivityMonitor {
-
-    override func intervalDidStart(for activity: DeviceActivityName) {
-        super.intervalDidStart(for: activity)
-    }
+// Class name must match NSExtensionPrincipalClass in this target's Info.plist
+class DeviceActivityMonitorExtension: DeviceActivityMonitor {
 
     override func intervalDidEnd(for activity: DeviceActivityName) {
         super.intervalDidEnd(for: activity)

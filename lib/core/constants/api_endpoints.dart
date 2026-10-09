@@ -1,5 +1,5 @@
 class ApiEndpoints {
-  static const String baseUrl = 'http://13.62.231.71:5006/api/v1';
+  static const String baseUrl = 'http://10.10.26.164:5006/api/v1';
   static const String login = '/auth/login';
   static const String register = '/user';
   static const String verifyEmail = '/auth/verify-email';
@@ -20,4 +20,9 @@ class ApiEndpoints {
   static const String getAllContacts = '/contact'; //DEL
   static const String requestForOtp = '/contact/otp-request'; //POST
   static const String contactVerifyOtp = '/contact/verify-otp'; //POST
+  static const String lockApp = '/lock-app'; //POST
 }
+
+
+// local server- http://10.10.26.164:5006/api/v1
+// live server- http://13.62.231.71:5006/api/v1

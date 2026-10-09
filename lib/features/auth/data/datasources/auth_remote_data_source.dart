@@ -1,3 +1,4 @@
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:injectable/injectable.dart';
 import 'package:locked_in/features/auth/data/models/user_model.dart';
 import 'package:locked_in/core/network/api_service.dart';
@@ -68,9 +69,20 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
 
   @override
   Future<UserModel> login(String email, String password) async {
+    String? fcmToken;
+    try {
+      fcmToken = await FirebaseMessaging.instance.getToken();
+    } catch (_) {
+      // Token fetch must never block login
+    }
+
     final response = await ApiService.post(
       ApiEndpoints.login,
-      body: {'email': email, 'password': password},
+      body: {
+        'email': email,
+        'password': password,
+        'fcmToken': fcmToken,
+      },
     );
 
     if (response.isSuccess) {

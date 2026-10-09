@@ -1,4 +1,6 @@
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:locked_in/core/network/api_service.dart';
+import 'package:locked_in/core/constants/api_endpoints.dart';
 import 'package:locked_in/core/services/app_monitoring_service.dart';
 import 'package:locked_in/core/services/shield_service.dart';
 import 'package:locked_in/features/create_lock/data/models/app_to_lock_model.dart';
@@ -137,6 +139,17 @@ class CreateLockLocalDataSourceImpl implements CreateLockLocalDataSource {
       'userId': LocalStorage.userId,
     });
     await _shieldService.lockApps(durationMinutes);
+    // Best-effort: backend schedules the silent push for unlock_time
+    try {
+      await ApiService.post(
+        ApiEndpoints.lockApp,
+        body: {
+          'app_name': label,
+          'app_id': sessionId,
+          'unlock_time': lockUntil.toUtc().toIso8601String(),
+        },
+      );
+    } catch (_) {}
   }
 
   String _buildIosSelectionLabel(int apps, int categories) {
