@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:io' show Platform;
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:locked_in/core/services/app_monitoring_service.dart';
+import 'package:locked_in/core/services/lock_notification_service.dart';
 import 'package:locked_in/core/services/shield_service.dart';
 import 'package:locked_in/features/home/data/models/home_stats_model.dart';
 import 'package:locked_in/features/home/data/models/locked_app_model.dart';
@@ -54,6 +56,8 @@ class HomeLocalDataSourceImpl implements HomeLocalDataSource {
       final activeIds = locks.map((a) => a.id).toList();
       await _monitoringService.updateBlockedApps(activeIds);
     }
+
+    unawaited(LockNotificationService.instance.syncLockEnded());
   }
 
   @override

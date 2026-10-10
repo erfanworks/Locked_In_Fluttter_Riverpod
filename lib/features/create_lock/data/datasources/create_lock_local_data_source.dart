@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:locked_in/core/network/api_service.dart';
 import 'package:locked_in/core/constants/api_endpoints.dart';
 import 'package:locked_in/core/services/app_monitoring_service.dart';
+import 'package:locked_in/core/services/lock_notification_service.dart';
 import 'package:locked_in/core/services/shield_service.dart';
 import 'package:locked_in/features/create_lock/data/models/app_to_lock_model.dart';
 import 'package:locked_in/features/home/data/models/locked_app_model.dart';
@@ -48,6 +50,7 @@ class CreateLockLocalDataSourceImpl implements CreateLockLocalDataSource {
 
     final now = DateTime.now();
     final groupId = 'grp_${now.millisecondsSinceEpoch}';
+    final createdLocks = <LockedAppModel>[];
     for (var entry in appDurations.entries) {
       final appId = entry.key;
       final durationInMinutes = entry.value;
@@ -69,6 +72,7 @@ class CreateLockLocalDataSourceImpl implements CreateLockLocalDataSource {
       );
 
       await box.put(appId, lockedModel.toJson());
+      createdLocks.add(lockedModel);
 
       // Save to lock_sessions for focus duration calculation
       final sessionId = '${appId}_${now.millisecondsSinceEpoch}';
@@ -93,6 +97,7 @@ class CreateLockLocalDataSourceImpl implements CreateLockLocalDataSource {
     // Also update the general blocked_apps list on native side (All active locks)
     final allBlockedAppIds = box.keys.map((k) => k.toString()).toList();
     await _monitoringService.updateBlockedApps(allBlockedAppIds);
+    unawaited(LockNotificationService.instance.onLocksCreated(createdLocks));
   }
 
   @override
@@ -150,6 +155,7 @@ class CreateLockLocalDataSourceImpl implements CreateLockLocalDataSource {
         },
       );
     } catch (_) {}
+    unawaited(LockNotificationService.instance.onLocksCreated([lockedModel]));
   }
 
   String _buildIosSelectionLabel(int apps, int categories) {

@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:locked_in/core/constants/app_colors.dart';
 import 'package:locked_in/core/constants/app_strings.dart';
 import 'package:locked_in/core/router/route_names.dart';
+import 'package:locked_in/core/services/lock_notification_service.dart';
 import 'package:locked_in/core/utils/snackbar_utils.dart';
 import 'package:locked_in/features/home/presentation/providers/home_notifier.dart';
 import 'package:locked_in/features/home/presentation/providers/home_state.dart';
@@ -29,6 +30,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    LockNotificationService.instance.requestPermission();
     _ticker = Timer.periodic(const Duration(seconds: 30), (_) {
       ref.read(homeProvider.notifier).refreshSilently();
     });

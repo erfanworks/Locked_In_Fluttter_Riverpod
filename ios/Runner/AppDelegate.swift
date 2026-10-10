@@ -4,6 +4,7 @@ import FamilyControls
 import ManagedSettings
 import DeviceActivity
 import SwiftUI
+import UserNotifications
 import FirebaseCore
 
 private let shieldChannelName = "com.lockedinlimited.locked_in/shield"
@@ -35,6 +36,7 @@ private let activityName = DeviceActivityName("com.lockedinlimited.locked_in.loc
       self?.unlockIfExpired()
     }
 
+    UNUserNotificationCenter.current().delegate = self as? UNUserNotificationCenterDelegate
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 

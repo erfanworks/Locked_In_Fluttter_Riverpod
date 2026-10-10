@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:locked_in/core/router/route_names.dart';
 import 'package:locked_in/core/theme/app_colors.dart';
 import 'package:locked_in/features/auth/presentation/providers/auth_provider.dart';
+import 'package:locked_in/features/settings/presentation/providers/notification_settings_provider.dart';
 import 'package:locked_in/shared/widgets/common_text.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
@@ -15,11 +16,9 @@ class SettingsScreen extends ConsumerStatefulWidget {
 }
 
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
-  bool lockStarted = true;
-  bool lockEnded = true;
-
   @override
   Widget build(BuildContext context) {
+    final notificationSettings = ref.watch(notificationSettingsProvider);
     return Scaffold(
       backgroundColor: const Color(0xFFF9F9F9),
       body: SingleChildScrollView(
@@ -66,13 +65,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             _buildSectionHeader('Notification'),
             _buildSwitchTile(
               title: 'Lock Started',
-              value: lockStarted,
-              onChanged: (val) => setState(() => lockStarted = val),
+              value: notificationSettings.lockStarted,
+              onChanged: (val) => ref
+                  .read(notificationSettingsProvider.notifier)
+                  .setLockStarted(val),
             ),
             _buildSwitchTile(
               title: 'Lock Ended',
-              value: lockEnded,
-              onChanged: (val) => setState(() => lockEnded = val),
+              value: notificationSettings.lockEnded,
+              onChanged: (val) => ref
+                  .read(notificationSettingsProvider.notifier)
+                  .setLockEnded(val),
             ),
 
             SizedBox(height: 16.h),
