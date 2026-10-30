@@ -10,68 +10,21 @@ import 'package:locked_in/features/home/domain/entities/locked_app_entity.dart';
 import 'package:locked_in/shared/widgets/app_icon_widget.dart';
 import 'package:locked_in/features/create_lock/domain/entities/app_to_lock_entity.dart';
 
-class AppLockTile extends ConsumerStatefulWidget {
+class AppLockTile extends StatelessWidget {
   final LockedAppEntity item;
 
   const AppLockTile({super.key, required this.item});
 
   @override
-  ConsumerState<AppLockTile> createState() => _AppLockTileState();
-}
-
-class _AppLockTileState extends ConsumerState<AppLockTile> {
-  Timer? _timer;
-  late Duration _remaining;
-
-  @override
-  void initState() {
-    super.initState();
-    _calculateRemaining();
-    _startTimer();
-  }
-
-  void _calculateRemaining() {
-    _remaining = widget.item.lockUntil.difference(DateTime.now());
-    if (_remaining.isNegative) _remaining = Duration.zero;
-  }
-
-  void _startTimer() {
-    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (mounted) {
-        setState(() {
-          _calculateRemaining();
-        });
-        if (_remaining == Duration.zero) {
-          _timer?.cancel();
-        }
-      }
-    });
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
-  }
-
-  String _formatDuration(Duration duration) {
-    String twoDigits(int n) => n.toString().padLeft(2, "0");
-    String hours = twoDigits(duration.inHours);
-    String minutes = twoDigits(duration.inMinutes.remainder(60));
-    String seconds = twoDigits(duration.inSeconds.remainder(60));
-    if (duration.inHours > 0) return "$hours:$minutes:$seconds";
-    return "$minutes:$seconds";
-  }
-
-  @override
   Widget build(BuildContext context) {
-    if (_remaining == Duration.zero) return const SizedBox.shrink();
+    final remaining = item.lockUntil.difference(DateTime.now());
+    if (remaining.isNegative) return const SizedBox.shrink();
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: InkWell(
         onTap: () =>
-            context.pushNamed(RouteNames.appLockedDetail, extra: widget.item),
+            context.pushNamed(RouteNames.appLockedDetail, extra: item),
         borderRadius: BorderRadius.circular(14),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -89,7 +42,7 @@ class _AppLockTileState extends ConsumerState<AppLockTile> {
           ),
           child: Row(
             children: [
-              if (Platform.isIOS && widget.item.iosAppCount == 1)
+              if (Platform.isIOS && item.iosAppCount == 1)
                 const SizedBox(
                   width: 44,
                   height: 44,
@@ -97,7 +50,7 @@ class _AppLockTileState extends ConsumerState<AppLockTile> {
                     child: _IosNativeLabel(mode: 'tileIcon'),
                   ),
                 )
-              else if (widget.item.iosAppCount != null)
+              else if (item.iosAppCount != null)
                 Container(
                   width: 44,
                   height: 44,
@@ -110,16 +63,16 @@ class _AppLockTileState extends ConsumerState<AppLockTile> {
               else
                 AppIconWidget(
                   app: AppToLockEntity(
-                    id: widget.item.id,
-                    name: widget.item.name,
-                    category: widget.item.category,
-                    iconKey: widget.item.iconKey,
-                    iconBytes: widget.item.iconBytes,
+                    id: item.id,
+                    name: item.name,
+                    category: item.category,
+                    iconKey: item.iconKey,
+                    iconBytes: item.iconBytes,
                   ),
                 ),
               const SizedBox(width: 14),
               Expanded(
-                child: (Platform.isIOS && widget.item.iosAppCount == 1)
+                child: (Platform.isIOS && item.iosAppCount == 1)
                     ? const SizedBox(
                         height: 24,
                         child: IgnorePointer(
@@ -127,13 +80,13 @@ class _AppLockTileState extends ConsumerState<AppLockTile> {
                         ),
                       )
                     : _AppInfo(
-                        name: widget.item.name,
-                        category: widget.item.iosAppCount != null
+                        name: item.name,
+                        category: item.iosAppCount != null
                             ? ''
-                            : widget.item.category,
+                            : item.category,
                       ),
               ),
-              _TimeBadge(duration: _formatDuration(_remaining)),
+              _TimeBadge(lockUntil: item.lockUntil),
             ],
           ),
         ),
@@ -170,12 +123,62 @@ class _AppInfo extends StatelessWidget {
   }
 }
 
-class _TimeBadge extends StatelessWidget {
-  final String duration;
-  const _TimeBadge({required this.duration});
+class _TimeBadge extends StatefulWidget {
+  final DateTime lockUntil;
+  const _TimeBadge({required this.lockUntil});
+
+  @override
+  State<_TimeBadge> createState() => _TimeBadgeState();
+}
+
+class _TimeBadgeState extends State<_TimeBadge> {
+  Timer? _timer;
+  late Duration _remaining;
+
+  @override
+  void initState() {
+    super.initState();
+    _calculateRemaining();
+    _startTimer();
+  }
+
+  void _calculateRemaining() {
+    _remaining = widget.lockUntil.difference(DateTime.now());
+    if (_remaining.isNegative) _remaining = Duration.zero;
+  }
+
+  void _startTimer() {
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) {
+        setState(() {
+          _calculateRemaining();
+        });
+        if (_remaining == Duration.zero) {
+          _timer?.cancel();
+        }
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  String _formatDuration(Duration duration) {
+    String twoDigits(int n) => n.toString().padLeft(2, "0");
+    String hours = twoDigits(duration.inHours);
+    String minutes = twoDigits(duration.inMinutes.remainder(60));
+    String seconds = twoDigits(duration.inSeconds.remainder(60));
+    if (duration.inHours > 0) return "$hours:$minutes:$seconds";
+    return "$minutes:$seconds";
+  }
 
   @override
   Widget build(BuildContext context) {
+    if (_remaining == Duration.zero) return const SizedBox.shrink();
+
     return Row(
       children: [
         Icon(
@@ -185,11 +188,12 @@ class _TimeBadge extends StatelessWidget {
         ),
         const SizedBox(width: 4),
         Text(
-          duration,
+          _formatDuration(_remaining),
           style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w500,
             color: AppColors.primary.withOpacity(0.9),
+            fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),
       ],

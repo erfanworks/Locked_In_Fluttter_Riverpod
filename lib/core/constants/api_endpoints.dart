@@ -21,6 +21,7 @@ class ApiEndpoints {
   static const String requestForOtp = '/contact/otp-request'; //POST
   static const String contactVerifyOtp = '/contact/verify-otp'; //POST
   static const String lockApp = '/lock-app'; //POST
+  static const String subscriptionDemo = '/subscription/demo'; //POST
 }
 
 

@@ -12,55 +12,10 @@ import 'package:locked_in/features/home/domain/entities/locked_app_entity.dart';
 import 'package:locked_in/features/home/presentation/providers/home_notifier.dart';
 import 'package:locked_in/shared/widgets/app_icon_widget.dart';
 
-class AppLockedDetailScreen extends ConsumerStatefulWidget {
+class AppLockedDetailScreen extends ConsumerWidget {
   final LockedAppEntity app;
 
   const AppLockedDetailScreen({super.key, required this.app});
-
-  @override
-  ConsumerState<AppLockedDetailScreen> createState() =>
-      _AppLockedDetailScreenState();
-}
-
-class _AppLockedDetailScreenState
-    extends ConsumerState<AppLockedDetailScreen> {
-  Timer? _timer;
-  late Duration _remaining;
-
-  @override
-  void initState() {
-    super.initState();
-    _calculateRemaining();
-    _startTimer();
-  }
-
-  void _calculateRemaining() {
-    _remaining = widget.app.lockUntil.difference(DateTime.now());
-    if (_remaining.isNegative) _remaining = Duration.zero;
-  }
-
-  void _startTimer() {
-    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted) {
-        setState(() => _calculateRemaining());
-        if (_remaining == Duration.zero) _timer?.cancel();
-      }
-    });
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
-  }
-
-  String _formatDuration(Duration d) {
-    String twoDigits(int n) => n.toString().padLeft(2, '0');
-    if (d.inHours > 0) {
-      return '${twoDigits(d.inHours)}:${twoDigits(d.inMinutes.remainder(60))}:${twoDigits(d.inSeconds.remainder(60))}';
-    }
-    return '${twoDigits(d.inMinutes)}:${twoDigits(d.inSeconds.remainder(60))}';
-  }
 
   String _getFormattedTitle(int count, String appName) {
     if (count > 1) {
@@ -108,25 +63,25 @@ class _AppLockedDetailScreenState
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final activeLocks = ref.watch(homeProvider).activeLocks;
 
     final int count;
     final List<LockedAppEntity> selectedApps;
 
-    if (widget.app.iosAppCount != null && widget.app.iosAppCount! > 0) {
-      count = widget.app.iosAppCount!;
-      selectedApps = [widget.app];
+    if (app.iosAppCount != null && app.iosAppCount! > 0) {
+      count = app.iosAppCount!;
+      selectedApps = [app];
     } else {
-      final gid = widget.app.groupId;
+      final gid = app.groupId;
       final session = gid == null
           ? <LockedAppEntity>[]
           : activeLocks.where((a) => a.groupId == gid).toList();
-      selectedApps = session.isNotEmpty ? session : [widget.app];
+      selectedApps = session.isNotEmpty ? session : [app];
       count = selectedApps.length;
     }
 
-    final displayApp = widget.app;
+    final displayApp = app;
     final titleText = _getFormattedTitle(count, displayApp.name);
 
     return Scaffold(
@@ -185,7 +140,7 @@ class _AppLockedDetailScreenState
               SizedBox(height: 20.h),
 
               // ─── App name / Status title ──────────────────────────────
-              if (Platform.isIOS && count == 1 && widget.app.iosAppCount != null)
+              if (Platform.isIOS && count == 1 && app.iosAppCount != null)
                 const SizedBox(
                   height: 32,
                   width: double.infinity,
@@ -224,9 +179,7 @@ class _AppLockedDetailScreenState
               SizedBox(height: 16.h),
 
               _CountdownDisplay(
-                remaining: _remaining,
-                formattedTime: _formatDuration(_remaining),
-                lockUntil: widget.app.lockUntil,
+                lockUntil: app.lockUntil,
               ),
 
               SizedBox(height: 32.h),
@@ -235,7 +188,7 @@ class _AppLockedDetailScreenState
               _buildSelectedAppsSection(
                 selectedApps,
                 count,
-                widget.app.iosAppCount,
+                app.iosAppCount,
               ),
 
               SizedBox(height: 32.h),
@@ -244,7 +197,7 @@ class _AppLockedDetailScreenState
               _EmergencyUnlockButton(
                 onPressed: () => context.pushNamed(
                   RouteNames.emergencyUnlock,
-                  extra: widget.app,
+                  extra: app,
                 ),
               ),
               SizedBox(height: 40.h),
@@ -289,16 +242,55 @@ class _AppLockedDetailScreenState
 
 // ─── Countdown Display ────────────────────────────────────────────────────────
 
-class _CountdownDisplay extends StatelessWidget {
-  final Duration remaining;
-  final String formattedTime;
+class _CountdownDisplay extends StatefulWidget {
   final DateTime lockUntil;
 
   const _CountdownDisplay({
-    required this.remaining,
-    required this.formattedTime,
     required this.lockUntil,
   });
+
+  @override
+  State<_CountdownDisplay> createState() => _CountdownDisplayState();
+}
+
+class _CountdownDisplayState extends State<_CountdownDisplay> {
+  Timer? _timer;
+  late Duration _remaining;
+
+  @override
+  void initState() {
+    super.initState();
+    _calculateRemaining();
+    _startTimer();
+  }
+
+  void _calculateRemaining() {
+    _remaining = widget.lockUntil.difference(DateTime.now());
+    if (_remaining.isNegative) _remaining = Duration.zero;
+  }
+
+  void _startTimer() {
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) {
+        setState(() => _calculateRemaining());
+        if (_remaining == Duration.zero) _timer?.cancel();
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  String _formatDuration(Duration d) {
+    String twoDigits(int n) => n.toString().padLeft(2, '0');
+    if (d.inHours > 0) {
+      return '${twoDigits(d.inHours)}:${twoDigits(d.inMinutes.remainder(60))}:${twoDigits(d.inSeconds.remainder(60))}';
+    }
+    return '${twoDigits(d.inMinutes)}:${twoDigits(d.inSeconds.remainder(60))}';
+  }
 
   String _unlockTimeLabel(DateTime lockUntil) {
     final hour = lockUntil.hour;
@@ -310,7 +302,7 @@ class _CountdownDisplay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (remaining == Duration.zero) {
+    if (_remaining == Duration.zero) {
       return Container(
         width: double.infinity,
         padding: EdgeInsets.symmetric(vertical: 32.h),
@@ -353,7 +345,7 @@ class _CountdownDisplay extends StatelessWidget {
               const Icon(Icons.access_time, color: AppColors.primary, size: 28),
               SizedBox(width: 8.w),
               Text(
-                formattedTime,
+                _formatDuration(_remaining),
                 style: TextStyle(
                   fontSize: 36.sp,
                   fontWeight: FontWeight.bold,
@@ -365,7 +357,7 @@ class _CountdownDisplay extends StatelessWidget {
           ),
           SizedBox(height: 8.h),
           Text(
-            _unlockTimeLabel(lockUntil),
+            _unlockTimeLabel(widget.lockUntil),
             style: TextStyle(fontSize: 13.sp, color: const Color(0xFF676E79)),
           ),
         ],

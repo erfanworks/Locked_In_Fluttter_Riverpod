@@ -7,7 +7,6 @@ import 'package:locked_in/features/settings/presentation/providers/subscription_
 import 'package:locked_in/features/settings/presentation/providers/subscription_state.dart';
 import 'package:locked_in/features/settings/presentation/widgets/plan_card.dart';
 import 'package:locked_in/features/settings/presentation/widgets/subscription_app_bar.dart';
-import 'package:locked_in/features/settings/presentation/widgets/stripe_web_view.dart';
 
 class SubscriptionScreen extends ConsumerWidget {
   const SubscriptionScreen({super.key});
@@ -39,24 +38,12 @@ class SubscriptionScreen extends ConsumerWidget {
     WidgetRef ref,
     String planId,
   ) async {
-    final url = await ref
-        .read(subscriptionProvider.notifier)
-        .initiateSubscription(planId);
+    final notifier = ref.read(subscriptionProvider.notifier);
+    final result = await notifier.initiateSubscription(planId);
 
-    if (url != null && context.mounted) {
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) => StripeWebView(
-            url: url,
-            onPaymentSuccess: () {
-              ref.read(subscriptionProvider.notifier).onPaymentSuccess();
-              Navigator.pop(context); // Close webview
-              context.goNamed(RouteNames.paymentSuccess);
-            },
-          ),
-        ),
-      );
+    if (result != null && context.mounted) {
+      notifier.onPaymentSuccess();
+      context.goNamed(RouteNames.paymentSuccess);
     }
   }
 
