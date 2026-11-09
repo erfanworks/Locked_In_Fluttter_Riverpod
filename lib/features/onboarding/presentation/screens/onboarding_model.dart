@@ -43,8 +43,8 @@ final List<OnboardingModel> onboardingPages = [
   OnboardingModel(
     title: 'What is a focus session?',
     description:
-    'To get your screen time down, use a focus session.\n\n'
-        'Select an app, select how long you want it to be locked for, and watch the app get locked, this means you will not have access to the app until the timer ends.',
+        'To get your screen time down, use a focus session.\n\n'
+        'Select an app, select how long you want it to be locked for, and watch the app get locked. This means you will not have access to the app until the timer ends.',
     image: AppImages.logoLock,
     pageType: OnboardingPageType.focusDemo,
   ),
