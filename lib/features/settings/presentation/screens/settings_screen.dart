@@ -90,6 +90,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               title: 'Privacy Policy',
               onTap: () => context.push(RoutePaths.privacyPolicy),
             ),
+            _buildSettingTile(
+              title: 'Support',
+              onTap: () => context.push(RoutePaths.support),
+            ),
 
             SizedBox(height: 16.h),
 
