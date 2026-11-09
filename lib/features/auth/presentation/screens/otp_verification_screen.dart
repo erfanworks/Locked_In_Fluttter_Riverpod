@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
@@ -8,10 +9,11 @@ import 'package:locked_in/shared/widgets/common_button.dart';
 import 'package:locked_in/shared/widgets/common_text.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:locked_in/features/auth/presentation/providers/auth_ui_provider.dart';
 
 import 'package:pin_code_fields/pin_code_fields.dart';
 import 'package:locked_in/core/utils/validators.dart';
+import 'package:locked_in/core/utils/snackbar_utils.dart';
+import 'package:locked_in/features/auth/presentation/providers/forgot_password_provider.dart';
 
 class OTPVerificationScreen extends ConsumerStatefulWidget {
   const OTPVerificationScreen({super.key});
@@ -24,9 +26,30 @@ class OTPVerificationScreen extends ConsumerStatefulWidget {
 class _OTPVerificationScreenState extends ConsumerState<OTPVerificationScreen> {
   final _formKey = GlobalKey<FormState>();
   final _otpController = TextEditingController();
+  Timer? _timer;
+  int _secondsLeft = 180;
+
+  @override
+  void initState() {
+    super.initState();
+    _startTimer();
+  }
+
+  void _startTimer() {
+    _timer?.cancel();
+    _secondsLeft = 180;
+    _timer = Timer.periodic(const Duration(seconds: 1), (t) {
+      if (!mounted || _secondsLeft <= 0) {
+        t.cancel();
+        return;
+      }
+      setState(() => _secondsLeft--);
+    });
+  }
 
   @override
   void dispose() {
+    _timer?.cancel();
     _otpController.dispose();
     super.dispose();
   }
@@ -40,7 +63,7 @@ class _OTPVerificationScreenState extends ConsumerState<OTPVerificationScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final timerSeconds = ref.watch(otpTimerProvider);
+    final timerSeconds = _secondsLeft;
 
     return AuthLayout(
       title: 'Verify OTP',
@@ -94,10 +117,20 @@ class _OTPVerificationScreenState extends ConsumerState<OTPVerificationScreen> {
             SizedBox(height: 48.h),
             CommonButton(
               text: 'Verify OTP',
-              onPressed: () {
-                if (_formKey.currentState?.validate() ?? false) {
-                  context.push(RoutePaths.resetPassword);
+              onPressed: () async {
+                if (!(_formKey.currentState?.validate() ?? false)) return;
+                if (ref.read(forgotPasswordProvider).isLoading) return;
+
+                final error = await ref
+                    .read(forgotPasswordProvider.notifier)
+                    .verifyOtp(_otpController.text);
+                if (!mounted) return;
+
+                if (error != null) {
+                  AppSnackBar.showError(context, error);
+                  return;
                 }
+                context.push(RoutePaths.resetPassword);
               },
             ),
             SizedBox(height: 24.h),
@@ -111,9 +144,20 @@ class _OTPVerificationScreenState extends ConsumerState<OTPVerificationScreen> {
                 ),
                 SizedBox(height: 8.h),
                 GestureDetector(
-                  onTap: () {
+                  onTap: () async {
+                    if (ref.read(forgotPasswordProvider).isLoading) return;
+
+                    final error =
+                        await ref.read(forgotPasswordProvider.notifier).resendOtp();
+                    if (!mounted) return;
+
+                    if (error != null) {
+                      AppSnackBar.showError(context, error);
+                      return;
+                    }
                     _otpController.clear();
-                    ref.read(otpTimerProvider.notifier).resetTimer();
+                    setState(_startTimer);
+                    AppSnackBar.showSuccess(context, 'OTP sent to your email');
                   },
                   child: const Text(
                     'Resend',
