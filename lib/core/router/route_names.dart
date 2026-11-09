@@ -22,6 +22,7 @@ class RouteNames {
   static const String notifications = 'notifications';
   static const String paymentSuccess = 'payment-success';
   static const String permissionIntro = 'permission-intro';
+  static const String support = 'support';
 }
 
 class RoutePaths {
@@ -52,4 +53,5 @@ class RoutePaths {
   static const String notifications = '/notifications';
   static const String paymentSuccess = '/payment-success';
   static const String permissionIntro = '/permission-intro';
+  static const String support = '/support';
 }
