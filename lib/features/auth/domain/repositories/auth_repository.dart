@@ -21,4 +21,14 @@ abstract class AuthRepository {
     String newPassword,
     String confirmPassword,
   );
+  Future<Either<Failure, void>> forgotPassword(String email);
+  Future<Either<Failure, void>> resetPassword(
+    String resetCode,
+    String newPassword,
+    String confirmPassword,
+  );
+  Future<Either<Failure, String>> verifyForgotPasswordOtp(
+    String email,
+    String oneTimeCode,
+  );
 }
