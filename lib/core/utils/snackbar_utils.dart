@@ -11,10 +11,9 @@ class AppSnackBar {
   }) {
     final scaffoldMessenger = ScaffoldMessenger.of(context);
 
-    final cleanMessage = message.replaceFirst(
-      RegExp(r'^(\s*Exception:\s*)+'),
-      '',
-    );
+    final cleanMessage = message
+        .replaceFirst(RegExp(r'^(\s*Exception:\s*)+'), '')
+        .replaceAll(RegExp(r'\botp\b', caseSensitive: false), 'OTP');
 
     // Clear existing snackbars to avoid overlap
     scaffoldMessenger.removeCurrentSnackBar();

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
-import 'package:locked_in/core/theme/app_colors.dart';
 import 'package:locked_in/shared/widgets/common_text.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:locked_in/features/settings/presentation/providers/disclaimer_provider.dart';
@@ -37,16 +36,10 @@ class TermsConditionScreen extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       CommonText(
-                        'Terms & Condition',
+                        'Terms and Conditions',
                         fontSize: 18,
                         fontWeight: FontWeight.w600,
                         color: Colors.black,
-                      ),
-                      CommonText(
-                        'Data protection info',
-                        fontSize: 12,
-                        color: AppColors.textSecondary,
-                        fontWeight: FontWeight.w400,
                       ),
                     ],
                   ),
