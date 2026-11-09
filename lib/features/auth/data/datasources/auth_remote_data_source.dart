@@ -14,6 +14,13 @@ abstract class AuthRemoteDataSource {
     String newPassword,
     String confirmPassword,
   );
+  Future<void> forgotPassword(String email);
+  Future<void> resetPassword(
+    String resetCode,
+    String newPassword,
+    String confirmPassword,
+  );
+  Future<String> verifyForgotPasswordOtp(String email, String oneTimeCode);
 }
 
 @LazySingleton(as: AuthRemoteDataSource)
@@ -111,5 +118,46 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     if (!response.isSuccess) {
       throw Exception(response.message);
     }
+  }
+
+  @override
+  Future<void> forgotPassword(String email) async {
+    final response = await ApiService.post(
+      ApiEndpoints.forgotPassword,
+      body: {'email': email},
+    );
+    if (!response.isSuccess) throw Exception(response.message);
+  }
+
+  @override
+  Future<void> resetPassword(
+    String resetCode,
+    String newPassword,
+    String confirmPassword,
+  ) async {
+    final response = await ApiService.post(
+      ApiEndpoints.resetPassword,
+      header: {'Authorization': resetCode},
+      body: {'newPassword': newPassword, 'confirmPassword': confirmPassword},
+    );
+    if (!response.isSuccess) throw Exception(response.message);
+  }
+
+  @override
+  Future<String> verifyForgotPasswordOtp(
+    String email,
+    String oneTimeCode,
+  ) async {
+    final response = await ApiService.post(
+      ApiEndpoints.verifyEmail,
+      body: {'email': email, 'oneTimeCode': int.tryParse(oneTimeCode) ?? 0},
+    );
+    if (!response.isSuccess) throw Exception(response.message);
+
+    final resetCode = response.data['data'];
+    if (resetCode is! String || resetCode.isEmpty) {
+      throw Exception('Verification failed. Please try again.');
+    }
+    return resetCode;
   }
 }
