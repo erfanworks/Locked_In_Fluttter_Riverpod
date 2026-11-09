@@ -77,9 +77,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
           children: [
             Icon(Icons.warning_amber_rounded, color: Color(0xFFFE5A4E)),
             SizedBox(width: 8),
-            Text(
-              'Permission Required',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            Expanded(
+              child: Text(
+                'Permission Required',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              ),
             ),
           ],
         ),
