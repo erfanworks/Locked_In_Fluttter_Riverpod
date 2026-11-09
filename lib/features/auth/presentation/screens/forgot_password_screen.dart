@@ -8,6 +8,8 @@ import 'package:locked_in/shared/widgets/common_text_field.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:locked_in/core/utils/validators.dart';
+import 'package:locked_in/core/utils/snackbar_utils.dart';
+import 'package:locked_in/features/auth/presentation/providers/forgot_password_provider.dart';
 
 class ForgotPasswordScreen extends ConsumerStatefulWidget {
   const ForgotPasswordScreen({super.key});
@@ -47,11 +49,20 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
             SizedBox(height: 48.h),
             CommonButton(
               text: 'Get OTP',
-              onPressed: () {
-                if (_formKey.currentState?.validate() ?? false) {
-                  // TODO: Implement forgot password logic
-                  context.push(RoutePaths.verifyOtp);
+              onPressed: () async {
+                if (!(_formKey.currentState?.validate() ?? false)) return;
+                if (ref.read(forgotPasswordProvider).isLoading) return;
+
+                final error = await ref
+                    .read(forgotPasswordProvider.notifier)
+                    .sendOtp(_emailController.text.trim());
+                if (!mounted) return;
+
+                if (error != null) {
+                  AppSnackBar.showError(context, error);
+                  return;
                 }
+                context.push(RoutePaths.verifyOtp);
               },
             ),
           ],
