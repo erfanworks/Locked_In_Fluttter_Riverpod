@@ -4,8 +4,10 @@ class ApiEndpoints {
   static const String register = '/user';
   static const String verifyEmail = '/auth/verify-email';
   static const String resendOtp = '/auth/resend-otp';
+  static const String forgotPassword = '/auth/forget-password';
   static const String profile = '/user/profile';
   static const String changePassword = '/auth/change-password';
+  static const String resetPassword = '/auth/reset-password';
   static const String plan = '/plan';
   static const String disclaimer = '/disclaimer';
   static const String subscriptionStripe = '/subscription/stripe';
