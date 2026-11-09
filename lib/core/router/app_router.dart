@@ -35,6 +35,7 @@ import 'package:locked_in/features/emergency_unlock/presentation/screens/request
 import 'package:locked_in/features/settings/presentation/screens/about_us_screen.dart';
 import 'package:locked_in/features/settings/presentation/screens/terms_condition_screen.dart';
 import 'package:locked_in/features/settings/presentation/screens/privacy_policy_screen.dart';
+import 'package:locked_in/features/settings/presentation/screens/support_screen.dart';
 import 'package:locked_in/shared/widgets/common_bottom_nav_bar.dart';
 import 'package:locked_in/features/settings/presentation/screens/subscription_screen.dart';
 import 'package:locked_in/features/permission_intro/presentation/providers/permission_intro_provider.dart';
@@ -218,6 +219,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: RoutePaths.privacyPolicy,
         parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) => const PrivacyPolicyScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.support,
+        name: RouteNames.support,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const SupportScreen(),
       ),
       GoRoute(
         path: RoutePaths.emergencyUnlock,
