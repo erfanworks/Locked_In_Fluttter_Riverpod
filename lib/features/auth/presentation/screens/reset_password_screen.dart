@@ -11,6 +11,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:locked_in/features/auth/presentation/providers/auth_ui_provider.dart';
 
 import 'package:locked_in/core/utils/validators.dart';
+import 'package:locked_in/core/utils/snackbar_utils.dart';
+import 'package:locked_in/features/auth/presentation/providers/forgot_password_provider.dart';
 
 class ResetPasswordScreen extends ConsumerStatefulWidget {
   const ResetPasswordScreen({super.key});
@@ -93,11 +95,24 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
             SizedBox(height: 48.h),
             CommonButton(
               text: 'Continue',
-              onPressed: () {
-                if (_formKey.currentState?.validate() ?? false) {
-                  // TODO: Implement reset logic
-                  context.go(RoutePaths.login);
+              onPressed: () async {
+                if (!(_formKey.currentState?.validate() ?? false)) return;
+                if (ref.read(forgotPasswordProvider).isLoading) return;
+
+                final error = await ref
+                    .read(forgotPasswordProvider.notifier)
+                    .resetPassword(
+                      _passwordController.text,
+                      _confirmPasswordController.text,
+                    );
+                if (!mounted) return;
+
+                if (error != null) {
+                  AppSnackBar.showError(context, error);
+                  return;
                 }
+                AppSnackBar.showSuccess(context, 'Password reset successfully');
+                context.go(RoutePaths.login);
               },
             ),
           ],
