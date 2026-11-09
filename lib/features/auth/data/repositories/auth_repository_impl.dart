@@ -15,6 +15,9 @@ class AuthRepositoryImpl implements AuthRepository {
 
   AuthRepositoryImpl(this._remoteDataSource, this._storageService);
 
+  String _cleanError(Object e) =>
+      e.toString().replaceFirst(RegExp(r'^(\s*Exception:\s*)+'), '');
+
   @override
   Future<Either<Failure, UserEntity>> register(
     String name,
@@ -25,7 +28,7 @@ class AuthRepositoryImpl implements AuthRepository {
       final userModel = await _remoteDataSource.register(name, email, password);
       return Right(userModel.toEntity());
     } catch (e) {
-      return Left(ServerFailure(e.toString()));
+      return Left(ServerFailure(_cleanError(e)));
     }
   }
 
@@ -42,7 +45,7 @@ class AuthRepositoryImpl implements AuthRepository {
       }
       return Right(userModel.toEntity());
     } catch (e) {
-      return Left(ServerFailure(e.toString()));
+      return Left(ServerFailure(_cleanError(e)));
     }
   }
 
@@ -52,7 +55,7 @@ class AuthRepositoryImpl implements AuthRepository {
       await _remoteDataSource.resendOtp(email);
       return const Right(null);
     } catch (e) {
-      return Left(ServerFailure(e.toString()));
+      return Left(ServerFailure(_cleanError(e)));
     }
   }
 
@@ -69,7 +72,7 @@ class AuthRepositoryImpl implements AuthRepository {
       }
       return Right(userModel.toEntity());
     } catch (e) {
-      return Left(ServerFailure(e.toString()));
+      return Left(ServerFailure(_cleanError(e)));
     }
   }
 
@@ -99,7 +102,51 @@ class AuthRepositoryImpl implements AuthRepository {
       );
       return const Right(null);
     } catch (e) {
-      return Left(ServerFailure(e.toString()));
+      return Left(ServerFailure(_cleanError(e)));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> forgotPassword(String email) async {
+    try {
+      await _remoteDataSource.forgotPassword(email);
+      return const Right(null);
+    } catch (e) {
+      return Left(ServerFailure(_cleanError(e)));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> resetPassword(
+    String resetCode,
+    String newPassword,
+    String confirmPassword,
+  ) async {
+    try {
+      await _remoteDataSource.resetPassword(
+        resetCode,
+        newPassword,
+        confirmPassword,
+      );
+      return const Right(null);
+    } catch (e) {
+      return Left(ServerFailure(_cleanError(e)));
+    }
+  }
+
+  @override
+  Future<Either<Failure, String>> verifyForgotPasswordOtp(
+    String email,
+    String oneTimeCode,
+  ) async {
+    try {
+      final resetCode = await _remoteDataSource.verifyForgotPasswordOtp(
+        email,
+        oneTimeCode,
+      );
+      return Right(resetCode);
+    } catch (e) {
+      return Left(ServerFailure(_cleanError(e)));
     }
   }
 }
