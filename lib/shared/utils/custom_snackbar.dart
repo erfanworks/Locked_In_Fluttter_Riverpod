@@ -16,6 +16,10 @@ class CustomSnackbar {
     Color backgroundColor,
     IconData icon,
   ) {
+    final cleanMessage = message
+        .replaceFirst(RegExp(r'^(\s*Exception:\s*)+'), '')
+        .replaceAll(RegExp(r'\botp\b', caseSensitive: false), 'OTP');
+
     ScaffoldMessenger.of(context).removeCurrentSnackBar();
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -25,7 +29,7 @@ class CustomSnackbar {
             SizedBox(width: 12.w),
             Expanded(
               child: Text(
-                message,
+                cleanMessage,
                 style: TextStyle(
                   fontSize: 14.sp,
                   fontWeight: FontWeight.w500,
