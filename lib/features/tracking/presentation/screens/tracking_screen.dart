@@ -133,7 +133,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
     final hours = total.inHours;
     final minutes = total.inMinutes.remainder(60);
 
-    final diffSeconds = yesterday.inSeconds - total.inSeconds;
+    final diffSeconds = total.inSeconds - yesterday.inSeconds;
     final isImprovement = diffSeconds > 0;
     final absDiffMinutes = (diffSeconds.abs() / 60).round();
 
@@ -242,8 +242,8 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
             SizedBox(height: 16.h),
             CommonText(
               isImprovement
-                  ? 'Great! You\'ve used $absDiffMinutes mins LESS than yesterday.'
-                  : 'Heads up! You\'ve used $absDiffMinutes mins MORE than yesterday.',
+                  ? 'Great! You\'ve used $absDiffMinutes mins MORE than yesterday.'
+                  : 'Heads up! You\'ve used $absDiffMinutes mins LESS than yesterday.',
               fontSize: 13,
               fontWeight: FontWeight.w500,
               color: isImprovement ? Colors.greenAccent : Colors.orangeAccent,
