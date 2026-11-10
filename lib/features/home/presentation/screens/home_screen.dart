@@ -14,6 +14,7 @@ import 'package:locked_in/features/home/presentation/widgets/app_lock_tile.dart'
 import 'package:locked_in/features/home/presentation/widgets/create_lock_card.dart';
 import 'package:locked_in/features/home/presentation/widgets/home_app_bar.dart';
 import 'package:locked_in/features/home/presentation/widgets/locked_time_card.dart';
+import 'package:locked_in/features/notifications/presentation/providers/notification_provider.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -48,6 +49,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     if (state == AppLifecycleState.resumed) {
       ref.read(homeProvider.notifier).checkAccessibilityStatus();
       ref.read(homeProvider.notifier).loadData();
+      ref.read(notificationProvider.notifier).load(silent: true);
     }
   }
 
