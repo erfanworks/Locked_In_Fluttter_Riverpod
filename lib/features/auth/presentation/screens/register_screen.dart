@@ -79,7 +79,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               hintText: 'Enter password',
               prefixIcon: Icons.lock_outline,
               obscureText: !showPassword,
-              validator: Validators.validatePassword,
+              validator: Validators.validateNewPassword,
               suffixIcon: IconButton(
                 icon: Icon(
                   showPassword
