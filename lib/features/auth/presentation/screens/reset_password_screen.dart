@@ -52,7 +52,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
               hintText: 'Enter password',
               prefixIcon: Icons.lock_outline,
               obscureText: !showNewPassword,
-              validator: Validators.validatePassword,
+              validator: Validators.validateNewPassword,
               suffixIcon: IconButton(
                 icon: Icon(
                   showNewPassword
