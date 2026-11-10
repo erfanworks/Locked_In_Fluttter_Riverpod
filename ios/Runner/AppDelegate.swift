@@ -246,6 +246,7 @@ private final class SelectedAppsPlatformView: NSObject, FlutterPlatformView {
   init(frame: CGRect, mode: String) {
     host = UIHostingController(rootView: SelectedAppsContent(mode: mode))
     host.view.backgroundColor = .clear
+    host.view.overrideUserInterfaceStyle = .light
     host.view.frame = frame
     super.init()
   }
@@ -271,13 +272,16 @@ private struct SelectedAppsContent: View {
   }
 
   var body: some View {
-    switch mode {
-    case "icon": iconView
-    case "title": titleView
-    case "tileIcon": tileIconView
-    case "tileName": tileNameView
-    default: listView
+    Group {
+      switch mode {
+      case "icon": iconView
+      case "title": titleView
+      case "tileIcon": tileIconView
+      case "tileName": tileNameView
+      default: listView
+      }
     }
+    .environment(\.colorScheme, .light)
   }
 
   @ViewBuilder private var iconView: some View {
@@ -293,9 +297,9 @@ private struct SelectedAppsContent: View {
   @ViewBuilder private var titleView: some View {
     HStack(spacing: 6) {
       if let t = selection.applicationTokens.first {
-        Label(t).labelStyle(.titleOnly)
+        Label(t).labelStyle(.titleOnly).colorMultiply(textColor)
       } else if let c = selection.categoryTokens.first {
-        Label(c).labelStyle(.titleOnly)
+        Label(c).labelStyle(.titleOnly).colorMultiply(textColor)
       }
       Text("is locked")
     }
@@ -317,9 +321,9 @@ private struct SelectedAppsContent: View {
   @ViewBuilder private var tileNameView: some View {
     Group {
       if let t = selection.applicationTokens.first {
-        Label(t).labelStyle(.titleOnly)
+        Label(t).labelStyle(.titleOnly).colorMultiply(textColor)
       } else if let c = selection.categoryTokens.first {
-        Label(c).labelStyle(.titleOnly)
+        Label(c).labelStyle(.titleOnly).colorMultiply(textColor)
       }
     }
     .font(.system(size: 15, weight: .semibold))
