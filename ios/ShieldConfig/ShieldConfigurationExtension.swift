@@ -34,7 +34,11 @@ class ShieldConfigurationExtension: ShieldConfigurationDataSource {
             icon: UIImage(named: "ShieldLock"),
             title: ShieldConfiguration.Label(
                 text: "Locked In 🔒",
-                color: UIColor(red: 0x37/255.0, green: 0x37/255.0, blue: 0x37/255.0, alpha: 1.0)
+                color: UIColor { trait in
+                    trait.userInterfaceStyle == .dark
+                        ? UIColor.white
+                        : UIColor(red: 0x37/255.0, green: 0x37/255.0, blue: 0x37/255.0, alpha: 1.0)
+                }
             ),
             subtitle: ShieldConfiguration.Label(
                 text: "You've temporarily locked \(target) to stay focused on your goals.",
