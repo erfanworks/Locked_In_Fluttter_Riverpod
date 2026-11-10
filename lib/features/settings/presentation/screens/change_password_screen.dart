@@ -5,6 +5,7 @@ import 'package:locked_in/core/constants/app_colors.dart';
 import 'package:locked_in/features/settings/presentation/providers/change_password_provider.dart';
 import 'package:locked_in/shared/utils/custom_snackbar.dart';
 import 'package:locked_in/shared/widgets/common_text_field.dart';
+import 'package:locked_in/core/utils/validators.dart';
 
 class ChangePasswordScreen extends ConsumerStatefulWidget {
   const ChangePasswordScreen({super.key});
@@ -113,10 +114,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                   if (value == null || value.isEmpty) {
                     return 'Please enter new password';
                   }
-                  if (value.length < 6) {
-                    return 'Password must be at least 6 characters';
-                  }
-                  return null;
+                  return Validators.validateNewPassword(value);
                 },
                 suffixIcon: IconButton(
                   icon: Icon(
