@@ -20,6 +20,21 @@ class Validators {
     return null;
   }
 
+  static String? validateNewPassword(String? value) {
+    if (value == null || value.isEmpty) {
+      return 'Password is required';
+    }
+    final isValid = value.length >= 8 &&
+        RegExp(r'[A-Z]').hasMatch(value) &&
+        RegExp(r'[a-z]').hasMatch(value) &&
+        RegExp(r'[0-9]').hasMatch(value) &&
+        RegExp(r'[^A-Za-z0-9\s]').hasMatch(value);
+    if (!isValid) {
+      return 'Your password must have 8 or more characters, including upper and lowercase letters and at least 1 number and 1 symbol.';
+    }
+    return null;
+  }
+
   static String? validateName(String? value) {
     if (value == null || value.isEmpty) {
       return 'Name is required';
