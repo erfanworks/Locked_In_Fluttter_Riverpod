@@ -124,6 +124,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   Future<void> forgotPassword(String email) async {
     final response = await ApiService.post(
       ApiEndpoints.forgotPassword,
+      header: {'Authorization': ''},
       body: {'email': email},
     );
     if (!response.isSuccess) throw Exception(response.message);
@@ -135,9 +136,13 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     String newPassword,
     String confirmPassword,
   ) async {
+    final cleanToken = resetCode.trim();
     final response = await ApiService.post(
       ApiEndpoints.resetPassword,
-      header: {'Authorization': resetCode},
+      header: {
+        'Authorization': cleanToken,
+        'token': cleanToken,
+      },
       body: {'newPassword': newPassword, 'confirmPassword': confirmPassword},
     );
     if (!response.isSuccess) throw Exception(response.message);
@@ -150,12 +155,13 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   ) async {
     final response = await ApiService.post(
       ApiEndpoints.verifyEmail,
+      header: {'Authorization': ''},
       body: {'email': email, 'oneTimeCode': int.tryParse(oneTimeCode) ?? 0},
     );
     if (!response.isSuccess) throw Exception(response.message);
 
-    final resetCode = response.data['data'];
-    if (resetCode is! String || resetCode.isEmpty) {
+    final resetCode = response.data['data']?.toString().trim();
+    if (resetCode == null || resetCode.isEmpty) {
       throw Exception('Verification failed. Please try again.');
     }
     return resetCode;

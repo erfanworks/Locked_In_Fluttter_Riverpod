@@ -155,8 +155,12 @@ Dio _getMyDio() {
   dio.interceptors.add(
     InterceptorsWrapper(
       onRequest: (options, handler) {
+        if (options.headers["Authorization"] == "") {
+          options.headers.remove("Authorization");
+        } else {
+          options.headers["Authorization"] ??= "Bearer ${LocalStorage.token}";
+        }
         options
-          ..headers["Authorization"] ??= "Bearer ${LocalStorage.token}"
           ..headers["Content-Type"] ??= "application/json"
           ..connectTimeout = const Duration(seconds: 30)
           ..sendTimeout = const Duration(seconds: 30)

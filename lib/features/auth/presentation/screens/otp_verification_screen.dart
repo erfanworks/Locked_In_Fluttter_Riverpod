@@ -127,7 +127,7 @@ class _OTPVerificationScreenState extends ConsumerState<OTPVerificationScreen> {
                 if (!mounted) return;
 
                 if (error != null) {
-                  AppSnackBar.showError(context, error);
+                  if (mounted) AppSnackBar.showError(context, error);
                   return;
                 }
                 context.push(RoutePaths.resetPassword);
@@ -152,12 +152,12 @@ class _OTPVerificationScreenState extends ConsumerState<OTPVerificationScreen> {
                     if (!mounted) return;
 
                     if (error != null) {
-                      AppSnackBar.showError(context, error);
+                      if (mounted) AppSnackBar.showError(context, error);
                       return;
                     }
                     _otpController.clear();
                     setState(_startTimer);
-                    AppSnackBar.showSuccess(context, 'OTP sent to your email');
+                    if (mounted) AppSnackBar.showSuccess(context, 'OTP sent to your email');
                   },
                   child: const Text(
                     'Resend',
