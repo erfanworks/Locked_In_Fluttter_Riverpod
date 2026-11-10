@@ -55,6 +55,7 @@ class CommonTextField extends StatelessWidget {
             fontWeight: FontWeight.w500,
           ),
           decoration: InputDecoration(
+            errorMaxLines: 4,
             hintText: hintText,
             hintStyle: TextStyle(
               fontSize: 14.sp,
