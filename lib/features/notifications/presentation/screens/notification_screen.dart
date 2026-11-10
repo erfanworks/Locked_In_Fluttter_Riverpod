@@ -21,6 +21,9 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
   void initState() {
     super.initState();
     _scrollController.addListener(_onScroll);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ref.read(notificationProvider.notifier).load(silent: true);
+    });
   }
 
   @override
@@ -62,26 +65,13 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
           onPressed: () => Navigator.pop(context),
         ),
         toolbarHeight: 70.h,
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Notifications',
-              style: TextStyle(
-                color: const Color(0xFF373737),
-                fontSize: 18.sp,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            Text(
-              'Stay updated with your activities',
-              style: TextStyle(
-                color: const Color(0xFF676E79),
-                fontSize: 12.sp,
-                fontWeight: FontWeight.normal,
-              ),
-            ),
-          ],
+        title: Text(
+          'Notifications',
+          style: TextStyle(
+            color: const Color(0xFF373737),
+            fontSize: 18.sp,
+            fontWeight: FontWeight.bold,
+          ),
         ),
         actions: [
           TextButton(
