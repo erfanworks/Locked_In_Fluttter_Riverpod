@@ -114,10 +114,8 @@ class NotificationNotifier extends StateNotifier<NotificationState> {
     }
 
     state = state.copyWith(isLoadingMore: true);
-    final result = await _getNotifications(
-      page: state.page + 1,
-      limit: _pageSize,
-    );
+    final nextPage = (state.items.length ~/ _pageSize) + 1;
+    final result = await _getNotifications(page: nextPage, limit: _pageSize);
     if (!mounted) return;
 
     result.fold(
@@ -136,19 +134,22 @@ class NotificationNotifier extends StateNotifier<NotificationState> {
     );
   }
 
-  /// Marks one notification as read right away and rolls back if the
+  /// Removes the notification from the list right away and rolls back if the
   /// request fails.
   Future<void> markAsRead(String id) async {
     final index = state.items.indexWhere((n) => n.id == id);
-    if (index == -1 || state.items[index].isRead) return;
+    if (index == -1) return;
 
+    final wasUnread = !state.items[index].isRead;
     final previous = state;
-    final updated = [...state.items];
-    updated[index] = updated[index].copyWith(isRead: true);
+    final remaining = [...state.items]..removeAt(index);
     state = state.copyWith(
-      items: updated,
-      unreadCount: math.max(0, state.unreadCount - 1),
+      items: remaining,
+      unreadCount: wasUnread
+          ? math.max(0, state.unreadCount - 1)
+          : state.unreadCount,
     );
+    if (!wasUnread) return;
 
     final result = await _readOne(id);
     if (!mounted) return;
@@ -172,7 +173,9 @@ class NotificationNotifier extends StateNotifier<NotificationState> {
         state = state.copyWith(
           isMarkingAll: false,
           unreadCount: 0,
-          items: state.items.map((n) => n.copyWith(isRead: true)).toList(),
+          items: const [],
+          page: 1,
+          totalPage: 1,
         );
         return null;
       },
