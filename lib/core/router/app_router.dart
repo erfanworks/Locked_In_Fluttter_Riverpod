@@ -94,6 +94,7 @@ final routerProvider = Provider<GoRouter>((ref) {
 
       // 2. Handle Onboarding flow
       if (!isOnboardingCompleted) {
+        if (isPublicPolicyRoute) return null;
         return isOnboarding ? null : RoutePaths.onboarding;
       }
 

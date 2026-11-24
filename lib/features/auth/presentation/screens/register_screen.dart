@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
@@ -108,6 +109,40 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       );
                 }
               },
+            ),
+            SizedBox(height: 16.h),
+            RichText(
+              textAlign: TextAlign.center,
+              text: TextSpan(
+                style: TextStyle(
+                  fontSize: 12.sp,
+                  color: AppColors.textSecondary,
+                ),
+                children: [
+                  const TextSpan(text: 'By signing up you agree to our '),
+                  TextSpan(
+                    text: 'Privacy policy',
+                    style: const TextStyle(
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.bold,
+                      decoration: TextDecoration.underline,
+                    ),
+                    recognizer: TapGestureRecognizer()
+                      ..onTap = () => context.push(RoutePaths.privacyPolicy),
+                  ),
+                  const TextSpan(text: ' and '),
+                  TextSpan(
+                    text: 'Terms and Conditions',
+                    style: const TextStyle(
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.bold,
+                      decoration: TextDecoration.underline,
+                    ),
+                    recognizer: TapGestureRecognizer()
+                      ..onTap = () => context.push(RoutePaths.termsCondition),
+                  ),
+                ],
+              ),
             ),
             SizedBox(height: 24.h),
             Row(

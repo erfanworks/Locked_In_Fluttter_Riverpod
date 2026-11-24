@@ -118,10 +118,11 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
             Icon(Icons.auto_graph_rounded, size: 64.w, color: Colors.grey[300]),
             SizedBox(height: 16.h),
             const CommonText(
-              'No app usage recorded today',
+              'Track your progress to becoming a better version of you',
               fontSize: 16,
               color: Colors.grey,
               fontWeight: FontWeight.w500,
+              textAlign: TextAlign.center,
             ),
           ],
         ),
