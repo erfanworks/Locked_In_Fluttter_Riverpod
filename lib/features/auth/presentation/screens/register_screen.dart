@@ -28,11 +28,26 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
 
+  bool _agreedToTerms = false;
+  late final TapGestureRecognizer _termsTap;
+  late final TapGestureRecognizer _privacyTap;
+
+  @override
+  void initState() {
+    super.initState();
+    _termsTap = TapGestureRecognizer()
+      ..onTap = () => context.push(RoutePaths.termsCondition);
+    _privacyTap = TapGestureRecognizer()
+      ..onTap = () => context.push(RoutePaths.privacyPolicy);
+  }
+
   @override
   void dispose() {
     _nameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
+    _termsTap.dispose();
+    _privacyTap.dispose();
     super.dispose();
   }
 
@@ -94,54 +109,29 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                         !showPassword,
               ),
             ),
-            SizedBox(height: 48.h),
-            CommonButton(
-              text: 'Continue',
-              isLoading: registerState.isLoading,
-              onPressed: () {
-                if (_formKey.currentState?.validate() ?? false) {
-                  ref
-                      .read(registerProvider.notifier)
-                      .register(
-                        name: _nameController.text.trim(),
-                        email: _emailController.text.trim(),
-                        password: _passwordController.text.trim(),
-                      );
-                }
-              },
-            ),
-            SizedBox(height: 16.h),
-            RichText(
-              textAlign: TextAlign.center,
-              text: TextSpan(
-                style: TextStyle(
-                  fontSize: 12.sp,
-                  color: AppColors.textSecondary,
+            SizedBox(height: 20.h),
+            _buildTermsCheckbox(),
+            SizedBox(height: 28.h),
+            Opacity(
+              opacity: _agreedToTerms ? 1 : 0.5,
+              child: IgnorePointer(
+                ignoring: !_agreedToTerms,
+                child: CommonButton(
+                  text: 'Continue',
+                  isLoading: registerState.isLoading,
+                  onPressed: () {
+                    if (!_agreedToTerms) return;
+                    if (_formKey.currentState?.validate() ?? false) {
+                      ref
+                          .read(registerProvider.notifier)
+                          .register(
+                            name: _nameController.text.trim(),
+                            email: _emailController.text.trim(),
+                            password: _passwordController.text.trim(),
+                          );
+                    }
+                  },
                 ),
-                children: [
-                  const TextSpan(text: 'By signing up you agree to our '),
-                  TextSpan(
-                    text: 'Privacy policy',
-                    style: const TextStyle(
-                      color: AppColors.primary,
-                      fontWeight: FontWeight.bold,
-                      decoration: TextDecoration.underline,
-                    ),
-                    recognizer: TapGestureRecognizer()
-                      ..onTap = () => context.push(RoutePaths.privacyPolicy),
-                  ),
-                  const TextSpan(text: ' and '),
-                  TextSpan(
-                    text: 'Terms and Conditions',
-                    style: const TextStyle(
-                      color: AppColors.primary,
-                      fontWeight: FontWeight.bold,
-                      decoration: TextDecoration.underline,
-                    ),
-                    recognizer: TapGestureRecognizer()
-                      ..onTap = () => context.push(RoutePaths.termsCondition),
-                  ),
-                ],
               ),
             ),
             SizedBox(height: 24.h),
@@ -164,6 +154,65 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildTermsCheckbox() {
+    const linkStyle = TextStyle(
+      color: AppColors.primary,
+      fontWeight: FontWeight.w600,
+      decoration: TextDecoration.underline,
+      decorationColor: AppColors.primary,
+    );
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: 24.w,
+          height: 24.w,
+          child: Checkbox(
+            value: _agreedToTerms,
+            activeColor: AppColors.primary,
+            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(4.r),
+            ),
+            onChanged: (value) =>
+                setState(() => _agreedToTerms = value ?? false),
+          ),
+        ),
+        SizedBox(width: 12.w),
+        Expanded(
+          child: Text.rich(
+            TextSpan(
+              style: TextStyle(
+                fontSize: 13.sp,
+                color: AppColors.textSecondary,
+                height: 1.5,
+              ),
+              children: [
+                const TextSpan(
+                  text:
+                      'By checking this box, you confirm you have read, understood and agree to our ',
+                ),
+                TextSpan(
+                  text: 'Terms and Conditions',
+                  style: linkStyle,
+                  recognizer: _termsTap,
+                ),
+                const TextSpan(text: ' and '),
+                TextSpan(
+                  text: 'Privacy Policy',
+                  style: linkStyle,
+                  recognizer: _privacyTap,
+                ),
+                const TextSpan(text: '.'),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

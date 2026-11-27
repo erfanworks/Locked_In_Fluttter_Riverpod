@@ -134,9 +134,12 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
     final hours = total.inHours;
     final minutes = total.inMinutes.remainder(60);
 
-    final diffSeconds = total.inSeconds - yesterday.inSeconds;
-    final isImprovement = diffSeconds > 0;
-    final absDiffMinutes = (diffSeconds.abs() / 60).round();
+    // Whole minutes, same as the time shown on screen, so the numbers agree.
+    final diffMinutes = total.inMinutes - yesterday.inMinutes;
+    final isImprovement = diffMinutes > 0; // more focus time than yesterday
+    final absDiffMinutes = diffMinutes.abs();
+    final showComparison = yesterday != Duration.zero && diffMinutes != 0;
+    final minutesLabel = absDiffMinutes == 1 ? 'min' : 'mins';
 
     return Container(
       width: double.infinity,
@@ -168,7 +171,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
                 fontWeight: FontWeight.w500,
                 color: Colors.white.withOpacity(0.9),
               ),
-              if (yesterday != Duration.zero)
+              if (showComparison)
                 Container(
                   padding: EdgeInsets.symmetric(
                     horizontal: 10.w,
@@ -239,12 +242,12 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
               ),
             ],
           ),
-          if (yesterday != Duration.zero) ...[
+          if (showComparison) ...[
             SizedBox(height: 16.h),
             CommonText(
               isImprovement
-                  ? 'Great! You\'ve used $absDiffMinutes mins MORE than yesterday.'
-                  : 'Heads up! You\'ve used $absDiffMinutes mins LESS than yesterday.',
+                  ? 'Great! You\'ve focused for $absDiffMinutes $minutesLabel MORE than yesterday.'
+                  : 'Heads up! You\'ve focused for $absDiffMinutes $minutesLabel LESS than yesterday.',
               fontSize: 13,
               fontWeight: FontWeight.w500,
               color: isImprovement ? Colors.greenAccent : Colors.orangeAccent,
@@ -343,16 +346,16 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          const Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const CommonText(
+              CommonText(
                 'Category Analysis',
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
                 color: AppColors.black,
               ),
-              const CommonText(
+              CommonText(
                 'Today',
                 fontSize: 13,
                 fontWeight: FontWeight.w500,
