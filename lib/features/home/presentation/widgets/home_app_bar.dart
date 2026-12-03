@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:locked_in/core/constants/app_colors.dart';
+import 'package:locked_in/core/constants/app_images.dart';
 import 'package:locked_in/core/constants/app_strings.dart';
 import 'package:locked_in/core/router/route_names.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -49,29 +50,25 @@ class _TitleSection extends StatelessWidget {
                 letterSpacing: -0.5,
               ),
             ),
-            Transform.translate(
-              offset: const Offset(-15, 0),
-              child: Image.asset(
-                'assets/images/logo_lock_img.png',
-                width: 58,
-                height: 58,
-                fit: BoxFit.contain,
-              ),
+            const SizedBox(width: 0),
+            Image.asset(
+              AppImages.logoLock,
+              width: 33,
+              height: 33,
+              fit: BoxFit.contain,
             ),
           ],
         ),
-        Transform.translate(
-          offset: const Offset(0, -12),
-          child: Text(
-            dateLabel,
-            style: const TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w400,
-              color: Color(0xFF6B7280),
-            ),
-            overflow: TextOverflow.ellipsis,
-            maxLines: 1,
+        const SizedBox(height: 2),
+        Text(
+          dateLabel,
+          style: const TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w400,
+            color: Color(0xFF6B7280),
           ),
+          overflow: TextOverflow.ellipsis,
+          maxLines: 1,
         ),
       ],
     );

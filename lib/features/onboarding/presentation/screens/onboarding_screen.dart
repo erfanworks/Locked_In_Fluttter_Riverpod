@@ -171,8 +171,8 @@ class _OnboardingContent extends StatelessWidget {
             if (model.image != null)
               Image.asset(
                 model.image!,
-                height: 240,
-                width: 240,
+                height: 120.h,
+                width: 120.w,
                 fit: BoxFit.contain,
               ),
             if (model.image != null) const SizedBox(height: 32),

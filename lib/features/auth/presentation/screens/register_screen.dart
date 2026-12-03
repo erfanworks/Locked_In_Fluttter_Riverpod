@@ -67,7 +67,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
     return AuthLayout(
       title: 'Create an Account',
-      subtitle: 'Get started with locked in',
+      subtitle: 'Get started with Locked In',
       child: Form(
         key: _formKey,
         child: Column(

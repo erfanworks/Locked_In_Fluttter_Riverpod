@@ -37,7 +37,12 @@ class AuthLayout extends StatelessWidget {
             children: [
               if (showLogo) ...[
                 SizedBox(height: 20.h),
-                Image.asset(AppImages.lock, height: 60.h, width: 45.w),
+                Image.asset(
+                  AppImages.lock,
+                  height: 56.h,
+                  width: 56.h,
+                  fit: BoxFit.contain,
+                ),
                 SizedBox(height: 24.h),
               ],
               CommonText(

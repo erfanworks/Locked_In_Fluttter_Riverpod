@@ -112,13 +112,18 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                     ),
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 2),
                 // Logo with Pop/Fade effect
                 Opacity(
                   opacity: _logoFade.value,
                   child: Transform.scale(
                     scale: _logoScale.value,
-                    child: Image.asset(AppImages.lock, width: 48, height: 48),
+                    child: Image.asset(
+                      AppImages.lock,
+                      width: 48,
+                      height: 48,
+                      fit: BoxFit.contain,
+                    ),
                   ),
                 ),
               ],
